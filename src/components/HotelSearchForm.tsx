@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BedDouble, Calendar, MapPin, Search } from 'lucide-react';
+import { BedDouble, MapPin, Search } from 'lucide-react';
 import {
   addDaysToDateString,
   DEFAULT_ROOM_COUNT,
@@ -9,6 +9,7 @@ import {
 } from '../lib/hotelSearch';
 import { Alert } from './Alert';
 import { Button } from './Button';
+import { DateRangePicker } from './DateRangePicker';
 
 interface HotelSearchFormProps {
   initialValues?: Partial<HotelSearchValidationInput>;
@@ -57,11 +58,9 @@ export function HotelSearchForm({
     initialValues?.roomCount,
   ]);
 
-  function handleStartDateChange(value: string) {
-    setStartDate(value);
-    if (value && endDate && endDate < value) {
-      setEndDate(value);
-    }
+  function handleDateChange(nextStart: string, nextEnd: string) {
+    setStartDate(nextStart);
+    setEndDate(nextEnd);
     if (error) {
       setError(null);
     }
@@ -99,8 +98,8 @@ export function HotelSearchForm({
       <div
         className={`se-glass grid gap-2 rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)]/95 backdrop-blur-md ${
           isCompact
-            ? 'p-3 lg:grid-cols-[1.5fr_1fr_1fr_0.75fr_auto] lg:items-center'
-            : 'p-4 sm:p-5 lg:grid-cols-[1.6fr_1fr_1fr_0.75fr_auto] lg:items-center lg:rounded-full lg:py-2.5 lg:pl-3 lg:pr-2.5'
+            ? 'p-3 lg:grid-cols-[1.5fr_2fr_0.75fr_auto] lg:items-center'
+            : 'p-4 sm:p-5 lg:grid-cols-[1.5fr_2fr_0.75fr_auto] lg:items-center lg:rounded-full lg:py-2.5 lg:pl-3 lg:pr-2.5'
         }`}
       >
         <div className="rounded-2xl px-3 py-1.5 transition focus-within:bg-[var(--se-surface-soft)]/70 focus-within:ring-2 focus-within:ring-[var(--se-brand)]/30 lg:rounded-l-full lg:border-r lg:border-[var(--se-border)] lg:pr-4">
@@ -108,7 +107,10 @@ export function HotelSearchForm({
             htmlFor={`search-city-${variant}`}
             className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
           >
-            <MapPin className="h-3.5 w-3.5 text-[var(--se-brand)]" aria-hidden="true" />
+            <MapPin
+              className="h-3.5 w-3.5 text-[var(--se-brand)]"
+              aria-hidden="true"
+            />
             Location
           </label>
           <input
@@ -124,51 +126,23 @@ export function HotelSearchForm({
           />
         </div>
 
-        <div className="rounded-2xl px-3 py-1.5 transition focus-within:bg-[var(--se-surface-soft)]/70 focus-within:ring-2 focus-within:ring-[var(--se-brand)]/30 lg:border-r lg:border-[var(--se-border)] lg:px-4">
-          <label
-            htmlFor={`search-start-${variant}`}
-            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
-          >
-            <Calendar className="h-3.5 w-3.5 text-[var(--se-brand)]" aria-hidden="true" />
-            Check-in
-          </label>
-          <input
-            id={`search-start-${variant}`}
-            type="date"
-            min={today}
-            value={startDate}
-            onChange={(event) => handleStartDateChange(event.target.value)}
-            className="tabular-nums mt-1 block w-full rounded-lg bg-transparent py-0.5 text-sm font-medium text-[var(--se-text)] focus:outline-none"
-          />
-        </div>
-
-        <div className="rounded-2xl px-3 py-1.5 transition focus-within:bg-[var(--se-surface-soft)]/70 focus-within:ring-2 focus-within:ring-[var(--se-brand)]/30 lg:border-r lg:border-[var(--se-border)] lg:px-4">
-          <label
-            htmlFor={`search-end-${variant}`}
-            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
-          >
-            <Calendar className="h-3.5 w-3.5 text-[var(--se-brand)]" aria-hidden="true" />
-            Check-out
-          </label>
-          <input
-            id={`search-end-${variant}`}
-            type="date"
-            min={startDate && startDate >= today ? startDate : today}
-            value={endDate}
-            onChange={(event) => {
-              setEndDate(event.target.value);
-              if (error) setError(null);
-            }}
-            className="tabular-nums mt-1 block w-full rounded-lg bg-transparent py-0.5 text-sm font-medium text-[var(--se-text)] focus:outline-none"
-          />
-        </div>
+        <DateRangePicker
+          startDate={startDate}
+          endDate={endDate}
+          onChange={handleDateChange}
+          variant="pill"
+          idPrefix={`search-dates-${variant}`}
+        />
 
         <div className="rounded-2xl px-3 py-1.5 transition focus-within:bg-[var(--se-surface-soft)]/70 focus-within:ring-2 focus-within:ring-[var(--se-brand)]/30 lg:px-4">
           <label
             htmlFor={`search-rooms-${variant}`}
             className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
           >
-            <BedDouble className="h-3.5 w-3.5 text-[var(--se-brand)]" aria-hidden="true" />
+            <BedDouble
+              className="h-3.5 w-3.5 text-[var(--se-brand)]"
+              aria-hidden="true"
+            />
             Rooms
           </label>
           <input
@@ -190,7 +164,7 @@ export function HotelSearchForm({
           size="lg"
           className={isCompact ? 'h-11 px-5' : 'h-12 w-full px-7 lg:w-auto'}
         >
-          <Search className="h-4 w-4" />
+          <Search className="h-4 w-4" aria-hidden="true" />
           <span>{submitLabel}</span>
         </Button>
       </div>

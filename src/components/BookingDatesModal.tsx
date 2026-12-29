@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { BedDouble, Calendar, X } from 'lucide-react';
+import { BedDouble, X } from 'lucide-react';
 import {
   addDaysToDateString,
   DEFAULT_ROOM_COUNT,
@@ -9,6 +9,7 @@ import {
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { Alert } from './Alert';
 import { Button } from './Button';
+import { DateRangePicker } from './DateRangePicker';
 
 export interface BookingStaySelection {
   checkInDate: string;
@@ -49,11 +50,9 @@ export function BookingDatesModal({
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose);
 
-  function handleCheckInChange(value: string) {
-    setCheckInDate(value);
-    if (value && checkOutDate && checkOutDate < value) {
-      setCheckOutDate(value);
-    }
+  function handleDateChange(nextStart: string, nextEnd: string) {
+    setCheckInDate(nextStart);
+    setCheckOutDate(nextEnd);
     if (error) {
       setError(null);
     }
@@ -129,51 +128,23 @@ export function BookingDatesModal({
         )}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-          <div>
-            <label
-              htmlFor="modal-checkin"
-              className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
-            >
-              <Calendar className="h-3.5 w-3.5 text-[var(--se-brand)]" />
-              Check-in date
-            </label>
-            <input
-              id="modal-checkin"
-              type="date"
-              min={today}
-              value={checkInDate}
-              onChange={(event) => handleCheckInChange(event.target.value)}
-              className="mt-1.5 block w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2.5 text-sm text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="modal-checkout"
-              className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
-            >
-              <Calendar className="h-3.5 w-3.5 text-[var(--se-brand)]" />
-              Check-out date
-            </label>
-            <input
-              id="modal-checkout"
-              type="date"
-              min={checkInDate && checkInDate >= today ? checkInDate : today}
-              value={checkOutDate}
-              onChange={(event) => {
-                setCheckOutDate(event.target.value);
-                if (error) setError(null);
-              }}
-              className="mt-1.5 block w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2.5 text-sm text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20"
-            />
-          </div>
+          <DateRangePicker
+            startDate={checkInDate}
+            endDate={checkOutDate}
+            onChange={handleDateChange}
+            variant="modal"
+            idPrefix="modal-dates"
+          />
 
           <div>
             <label
               htmlFor="modal-rooms"
               className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
             >
-              <BedDouble className="h-3.5 w-3.5 text-[var(--se-brand)]" />
+              <BedDouble
+                className="h-3.5 w-3.5 text-[var(--se-brand)]"
+                aria-hidden="true"
+              />
               Rooms
             </label>
             <input
@@ -186,7 +157,7 @@ export function BookingDatesModal({
                 setRoomsCount(event.target.value);
                 if (error) setError(null);
               }}
-              className="mt-1.5 block w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2.5 text-sm text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20"
+              className="tabular-nums mt-1.5 block w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2.5 text-sm text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20"
             />
           </div>
 

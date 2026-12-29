@@ -13,6 +13,7 @@ import { getMyBookings } from '../api/users';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { CancelBookingModal } from '../components/CancelBookingModal';
+import { Skeleton } from '../components/Skeleton';
 import { useToast } from '../context/useToast';
 import { formatInr } from '../lib/hotelSearch';
 import { ApiRequestError } from '../types/api';
@@ -72,15 +73,15 @@ function BookingCardSkeleton() {
     <div className="rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)] p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2.5">
-          <div className="h-6 w-52 animate-pulse rounded bg-[var(--se-surface-soft)]" />
-          <div className="h-4 w-36 animate-pulse rounded bg-[var(--se-surface-soft)]" />
+          <Skeleton className="h-6 w-52 rounded" />
+          <Skeleton className="h-4 w-36 rounded" />
         </div>
-        <div className="h-7 w-28 animate-pulse rounded-full bg-[var(--se-surface-soft)]" />
+        <Skeleton className="h-7 w-28 rounded-full" />
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="h-12 animate-pulse rounded-2xl bg-[var(--se-surface-soft)]" />
-        <div className="h-12 animate-pulse rounded-2xl bg-[var(--se-surface-soft)]" />
-        <div className="h-12 animate-pulse rounded-2xl bg-[var(--se-surface-soft)]" />
+        <Skeleton className="h-12 rounded-2xl" />
+        <Skeleton className="h-12 rounded-2xl" />
+        <Skeleton className="h-12 rounded-2xl" />
       </div>
     </div>
   );

@@ -1,214 +1,83 @@
-# Design System Master File
+# StayEase Design System — Master Specification
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
-> If that file exists, its rules **override** this Master file.
-> If not, strictly follow the rules below.
+> Generated with `ui-ux-pro-max` for **"vacation rental booking marketplace"** and tailored to StayEase's preferred editorial hospitality direction (warm cream, coral accent, Fraunces + Inter, light and dark mode).
 
----
-
-**Project:** StayEase
-**Generated:** 2026-12-30 01:50:56
-**Category:** Travel/Tourism Agency
+**Project:** StayEase  
+**Updated:** 2026-12-30  
+**Category:** Vacation Rental & Hotel Booking Marketplace
 
 ---
 
-## Global Rules
+## Color Tokens
 
-### Color Palette
+### Light Mode (Default)
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0EA5E9` | `--color-primary` |
-| On Primary | `#0F172A` | `--color-on-primary` |
-| Secondary | `#38BDF8` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#EA580C` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#F0F9FF` | `--color-background` |
-| Foreground | `#0C4A6E` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#0C4A6E` | `--color-card-foreground` |
-| Muted | `#E8F2F8` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#BAE6FD` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#000000` | `--color-ring` |
+| Role | Value | CSS Variable |
+| --- | --- | --- |
+| Background | `#FFFAF7` | `--se-bg` |
+| Surface / Card | `#FFFFFF` | `--se-surface` |
+| Soft Surface | `#F6EFEA` | `--se-surface-soft` |
+| Border / Divider | `#EAE0D9` | `--se-border` |
+| Primary Text | `#231B1B` | `--se-text` |
+| Muted Text | `#6B5E5E` | `--se-text-muted` |
+| Brand / Coral CTA | `#E8475F` | `--se-brand` |
+| Brand Hover | `#D6364F` | `--se-brand-hover` |
+| Brand Soft Tint | `#FDECEF` | `--se-brand-soft` |
+| Footer (Editorial) | `#1C1616` | `#1c1616` |
 
-**Color Notes:** Sky blue + adventure orange [Accent adjusted from #F97316]
+### Dark Mode (`.dark`)
 
-### Typography
-
-- **Heading Font:** Noto Sans Thai
-- **Body Font:** Noto Sans Thai
-- **Mood:** thai, modern, readable, clean, multilingual, accessible
-- **Google Fonts:** [Noto Sans Thai + Noto Sans Thai](https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700&display=swap)
-
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700&display=swap');
-```
-
-### Spacing Variables
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
-
-### Shadow Depths
-
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+| Role | Value | CSS Variable |
+| --- | --- | --- |
+| Background | `#161212` | `--se-bg` |
+| Surface / Card | `#211B1B` | `--se-surface` |
+| Soft Surface | `#2B2323` | `--se-surface-soft` |
+| Border / Divider | `#3A2F2F` | `--se-border` |
+| Primary Text | `#FBF5F2` | `--se-text` |
+| Muted Text | `#B8A8A5` | `--se-text-muted` |
+| Brand / Coral CTA | `#F0586E` | `--se-brand` |
+| Brand Hover | `#F56F82` | `--se-brand-hover` |
+| Brand Soft Tint | `rgba(240, 88, 110, 0.16)` | `--se-brand-soft` |
 
 ---
 
-## Component Specs
+## Typography
 
-### Buttons
-
-```css
-/* Primary Button */
-.btn-primary {
-  background: #EA580C;
-  color: #000000;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #0C4A6E;
-  border: 2px solid #0EA5E9;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
-
-### Cards
-
-```css
-.card {
-  background: #F0F9FF;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #0EA5E9;
-  outline: none;
-  box-shadow: 0 0 0 3px #0EA5E920;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
+- **Display / Headings:** `Fraunces` (serif, `400–700`, `text-wrap: balance`, `-0.02em` tracking)
+- **Body / UI:** `Inter` (sans-serif, `400–700`)
+- **Numeric Precision:** `font-variant-numeric: tabular-nums` on prices (INR), countdown timers, polling progress, and pagination controls.
+- **Line Wrapping:** `overflow-wrap: anywhere` (`.wrap-anywhere`) on email/address/location tokens.
 
 ---
 
-## Style Guidelines
+## Elevation, Glass & Radii
 
-**Style:** Aurora UI
-
-**Keywords:** Vibrant gradients, smooth blend, Northern Lights effect, mesh gradient, luminous, atmospheric, abstract
-
-**Best For:** Modern SaaS, creative agencies, branding, music platforms, lifestyle, premium products, hero sections
-
-**Key Effects:** Large flowing CSS/SVG gradients, subtle 8-12s animations, depth via color layering, smooth morph
-
-### Page Pattern
-
-**Pattern Name:** Scroll-Triggered Storytelling
-
-- **Conversion Strategy:** Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.
-- **CTA Placement:** End of each chapter (mini) + Final climax CTA
-- **Section Order:** Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA
+- **Cards:** `rounded-3xl`, `1px solid var(--se-border)`, `.se-glass` specular top highlight + layered warm soft shadow.
+- **Containers / Hero / Modals:** `rounded-[2rem]` (`32px`).
+- **Buttons / Chips / Search Pill:** `rounded-full`.
+- **Inputs / Sub-cards:** `rounded-xl` / `rounded-2xl`.
+- **Icons:** Single icon family (`lucide-react`), decorative icons marked `aria-hidden="true"`.
 
 ---
 
-## Anti-Patterns (Do NOT Use)
+## Motion & Micro-Interactions (150–300 ms)
 
-- ❌ Generic photos
-- ❌ Complex booking
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
+- **Page Enter:** `260ms cubic-bezier(0.22, 1, 0.36, 1)` fade + 8px vertical lift (`PageTransition`).
+- **Scroll Fade-In:** `IntersectionObserver` (`useScrollReveal`) revealing editorial sections at 280ms.
+- **Card Hover (gated with `@media (hover: hover)`):** `-4px` lift + shadow step + image zoom `scale(1.045)`.
+- **Button Press:** `active:scale-[0.975]` + radial ripple (`.btn-press` + `Button`).
+- **Skeleton Shimmer:** Subtle horizontal shimmer sweep (`.se-skeleton`) during loading.
+- **Error Feedback:** `260ms` micro-shake (`.alert-shake`) paired with explicit text error messaging.
+- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` collapses all animations/transitions and renders scroll-reveal sections immediately.
 
 ---
 
-## Pre-Delivery Checklist
+## Accessibility & Responsiveness Checklist
 
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
+- Skip-to-main-content link targeting `#main-content` (`tabIndex={-1}`).
+- `scroll-padding-top: 88px` so sticky navigation never obscures focused elements.
+- Visible `:focus-visible` ring (`2px solid var(--se-brand)`) on all interactive controls.
+- Dialog focus trap + `Escape` close + focus restoration (`useDialogFocus`) on modals and photo lightbox.
+- Always-mounted `polite` and `assertive` toast live regions (`ToastViewport`).
+- Responsive across `375px` (mobile), `768px` (tablet), `1024px`, and `1440px` (desktop) with zero horizontal overflow.
+- Note: raw `ui-ux-pro-max` output suggested an aurora sky-blue palette and `Noto Sans Thai`; StayEase intentionally overrides those with the user-requested warm coral/cream/Fraunces/Inter hospitality system.

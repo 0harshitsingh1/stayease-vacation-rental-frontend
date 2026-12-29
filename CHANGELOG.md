@@ -18,6 +18,9 @@ All notable changes to the StayEase frontend will be documented in this file.
 - Redesigned **My Bookings** (`/my-bookings`): status summary pills, dark-mode badges for all 6 statuses, upgraded `CancelBookingModal`, and toast feedback.
 - Redesigned **Profile** (`/profile`), **Login** (`/login`), **Signup** (`/signup`), and `ProtectedRoute` with split editorial auth panels and warm light/dark cards.
 - Added `NotFoundPage` (`*` 404 route), `ErrorBoundary` wrapper, dynamic per-route `<title>` updates, route-change focus management to `#main-content`, accessible dialog focus trapping (`useDialogFocus`), always-mounted toast live regions, touch-safe hover gating, `tabular-nums`, and Subframe-inspired editorial split band + dark charcoal footer.
+- Saved harmonized `ui-ux-pro-max` design system specification to `design-system/stayease/MASTER.md`.
+- Added interactive `DateRangePicker` calendar popover (`src/components/DateRangePicker.tsx`) integrated into `HotelSearchForm` and `BookingDatesModal` (with unclipped hero overflow and responsive mobile sizing).
+- Added reusable shimmer `Skeleton` loader (`src/components/Skeleton.tsx`) across Search Results, Hotel Details, and My Bookings.
 
 ## [0.4.0] - 2026-12-29
 

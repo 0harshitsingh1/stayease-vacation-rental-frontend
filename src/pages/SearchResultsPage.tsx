@@ -13,6 +13,7 @@ import { Button } from '../components/Button';
 import { HotelCard } from '../components/HotelCard';
 import { HotelSearchForm } from '../components/HotelSearchForm';
 import { Pagination } from '../components/Pagination';
+import { Skeleton } from '../components/Skeleton';
 import {
   addDaysToDateString,
   buildSearchQueryParams,
@@ -37,17 +38,17 @@ const MAX_PRICE_FILTERS: { label: string; value: number | null }[] = [
 function HotelCardSkeleton() {
   return (
     <div className="overflow-hidden rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)]">
-      <div className="aspect-[4/3] w-full animate-pulse bg-[var(--se-surface-soft)]" />
+      <Skeleton className="aspect-[4/3] w-full" />
       <div className="space-y-3 p-5">
-        <div className="h-5 w-2/3 animate-pulse rounded bg-[var(--se-surface-soft)]" />
-        <div className="h-4 w-1/3 animate-pulse rounded bg-[var(--se-surface-soft)]" />
-        <div className="h-3.5 w-3/4 animate-pulse rounded bg-[var(--se-surface-soft)]" />
+        <Skeleton className="h-5 w-2/3 rounded" />
+        <Skeleton className="h-4 w-1/3 rounded" />
+        <Skeleton className="h-3.5 w-3/4 rounded" />
         <div className="flex gap-1.5">
-          <div className="h-5 w-16 animate-pulse rounded-full bg-[var(--se-surface-soft)]" />
-          <div className="h-5 w-16 animate-pulse rounded-full bg-[var(--se-surface-soft)]" />
+          <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-5 w-16 rounded-full" />
         </div>
         <div className="border-t border-[var(--se-border)] pt-4">
-          <div className="h-5 w-1/2 animate-pulse rounded bg-[var(--se-surface-soft)]" />
+          <Skeleton className="h-5 w-1/2 rounded" />
         </div>
       </div>
     </div>

@@ -33,6 +33,7 @@ import {
 import { Button } from '../components/Button';
 import { ImageWithFallback } from '../components/ImageWithFallback';
 import { RoomCard } from '../components/RoomCard';
+import { Skeleton } from '../components/Skeleton';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -84,16 +85,16 @@ function HotelDetailsSkeleton() {
       aria-label="Loading hotel details"
     >
       <div className="space-y-3">
-        <div className="h-10 w-1/2 animate-pulse rounded-xl bg-[var(--se-surface-soft)]" />
-        <div className="h-4 w-1/4 animate-pulse rounded bg-[var(--se-surface-soft)]" />
+        <Skeleton className="h-10 w-1/2 rounded-xl" />
+        <Skeleton className="h-4 w-1/4 rounded" />
       </div>
-      <div className="aspect-[16/7] w-full animate-pulse rounded-[2rem] bg-[var(--se-surface-soft)]" />
+      <Skeleton className="aspect-[16/7] w-full rounded-[2rem]" />
       <div className="grid gap-8 lg:grid-cols-[1.65fr_1fr]">
         <div className="space-y-6">
-          <div className="h-48 animate-pulse rounded-3xl bg-[var(--se-surface-soft)]" />
-          <div className="h-56 animate-pulse rounded-3xl bg-[var(--se-surface-soft)]" />
+          <Skeleton className="h-48 rounded-3xl" />
+          <Skeleton className="h-56 rounded-3xl" />
         </div>
-        <div className="h-80 animate-pulse rounded-3xl bg-[var(--se-surface-soft)]" />
+        <Skeleton className="h-80 rounded-3xl" />
       </div>
     </div>
   );

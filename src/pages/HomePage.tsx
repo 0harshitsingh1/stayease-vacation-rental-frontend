@@ -106,16 +106,21 @@ export function HomePage() {
     <main>
       {/* Hero */}
       <section className="relative mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
-        <div className="relative min-h-[500px] overflow-hidden rounded-[2rem] border border-[var(--se-border)] bg-[#231B1B] shadow-xl sm:min-h-[540px] lg:min-h-[560px]">
-          <img
-            src={HERO_PHOTO.url}
-            alt={HERO_PHOTO.alt}
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#1a1313]/90 via-[#1a1313]/45 to-[#1a1313]/25"
-          />
+        <div className="relative min-h-[500px] rounded-[2rem] border border-[var(--se-border)] bg-[#231B1B] shadow-xl sm:min-h-[540px] lg:min-h-[560px]">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
+            <img
+              src={HERO_PHOTO.url}
+              alt={HERO_PHOTO.alt}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#1a1313]/90 via-[#1a1313]/45 to-[#1a1313]/25"
+            />
+          </div>
 
           <div className="relative z-10 flex min-h-[500px] flex-col justify-between p-6 sm:min-h-[540px] sm:p-10 lg:min-h-[560px] lg:p-14">
             <div className="flex items-center justify-between">

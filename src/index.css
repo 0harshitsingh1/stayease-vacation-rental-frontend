@@ -242,6 +242,26 @@
   animation: se-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes se-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.se-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--se-surface-soft) 25%,
+    color-mix(in srgb, var(--se-surface) 70%, var(--se-surface-soft)) 50%,
+    var(--se-surface-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: se-shimmer 1.4s ease-in-out infinite;
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;

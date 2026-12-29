@@ -54,7 +54,8 @@ Frontend for **StayEase**, an Airbnb-style web application built with React, Vit
 
 - **Palette & Dark Mode**: Coral accent (`#E8475F`), warm off-white background (`#FFFAF7`), and dark ink text (`#231B1B`) with a matching warm charcoal dark mode toggled from the navbar (`ThemeProvider`, persisted under `stayease_theme` in `localStorage` — access tokens stay strictly in memory).
 - **Typography**: `Fraunces` for headings and display typography, `Inter` for body text and UI (loaded in `index.html`).
-- **Components & Motion**: `Button` with subtle press + ripple, `.se-card` lift and image zoom, `PageTransition`, `useScrollReveal` (`IntersectionObserver`), `ToastViewport` notifications, skeleton loaders, and full `prefers-reduced-motion` support.
+- **Components & Motion**: `Button` with subtle press + ripple, `DateRangePicker` interactive calendar popover, shimmer `Skeleton` loaders, `.se-card` lift and image zoom, `PageTransition` (with dynamic `<title>` and focus management), `useScrollReveal` (`IntersectionObserver`), `useDialogFocus`, `ToastViewport` notifications, `ErrorBoundary`, and full `prefers-reduced-motion` support.
+- **Design System**: Documented in [design-system/stayease/MASTER.md](design-system/stayease/MASTER.md) (generated with `ui-ux-pro-max` and tailored to StayEase's coral/cream/Fraunces/Inter tokens).
 - **Photography**: Free-to-use Unsplash hospitality photos (`src/lib/stockPhotos.ts`) for the Home hero, destination cards, auth editorial panels, and graceful fallbacks when backend `photos` are `null`/empty (lazy-loaded with descriptive `alt` text).
 
 ## Authentication Architecture
