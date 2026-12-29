@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --color-brand: #e8475f;
+  --color-brand-hover: #d6364f;
+  --color-brand-soft: #fdecef;
+  --color-cream: #fffaf7;
+  --color-ink: #231b1b;
+}
+
+:root {
+  --se-bg: #fffaf7;
+  --se-surface: #ffffff;
+  --se-surface-soft: #f6efea;
+  --se-surface-elevated: #ffffff;
+  --se-border: #eae0d9;
+  --se-text: #231b1b;
+  --se-text-muted: #6b5e5e;
+  --se-brand: #e8475f;
+  --se-brand-hover: #d6364f;
+  --se-brand-soft: #fdecef;
+  --se-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --se-shadow-soft: 0 10px 30px -12px rgba(35, 27, 27, 0.12), 0 4px 10px -4px rgba(35, 27, 27, 0.05);
+  --se-shadow-card: 0 4px 20px -8px rgba(35, 27, 27, 0.08), 0 1px 4px rgba(35, 27, 27, 0.04);
+  --se-shadow-card-hover: 0 18px 40px -16px rgba(35, 27, 27, 0.18), 0 6px 14px -6px rgba(35, 27, 27, 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --se-bg: #161212;
+  --se-surface: #211b1b;
+  --se-surface-soft: #2b2323;
+  --se-surface-elevated: #282020;
+  --se-border: #3a2f2f;
+  --se-text: #fbf5f2;
+  --se-text-muted: #b8a8a5;
+  --se-brand: #f0586e;
+  --se-brand-hover: #f56f82;
+  --se-brand-soft: rgba(240, 88, 110, 0.16);
+  --se-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --se-shadow-soft: 0 14px 36px -14px rgba(0, 0, 0, 0.55), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+  --se-shadow-card: 0 6px 22px -10px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.28);
+  --se-shadow-card-hover: 0 20px 44px -16px rgba(0, 0, 0, 0.65), 0 8px 18px -6px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--se-bg);
+    color: var(--se-text);
+    overflow-x: clip;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--se-brand);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+
+.se-surface {
+  background-color: var(--se-surface);
+  border-color: var(--se-border);
+}
+
+.se-glass {
+  box-shadow: var(--se-glass-highlight), var(--se-shadow-soft);
+}
+
+.se-shadow-soft {
+  box-shadow: var(--se-shadow-soft);
+}
+
+.se-card {
+  background-color: var(--se-surface);
+  border: 1px solid var(--se-border);
+  box-shadow: var(--se-glass-highlight), var(--se-shadow-card);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+@media (hover: hover) {
+  .se-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--se-glass-highlight), var(--se-shadow-card-hover);
+  }
+
+  .se-card:hover .se-card-img {
+    transform: scale(1.045);
+  }
+}
+
+.se-card-img {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes se-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+.alert-shake {
+  animation: se-shake 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes se-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: se-page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes se-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  animation: se-stagger-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes se-ripple {
+  to {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+.btn-press {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 180ms ease, color 180ms ease,
+    border-color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.se-ripple-dot {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.38);
+  pointer-events: none;
+  transform: scale(0);
+  animation: se-ripple 300ms ease-out forwards;
+}
+
+@keyframes se-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-enter {
+  animation: se-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  transition: transform 150ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .se-card:hover {
+    transform: none;
+  }
+
+  .se-card:hover .se-card-img {
+    transform: none;
+  }
+}
