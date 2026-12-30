@@ -101,7 +101,7 @@ export function MultiValueListInput({
           aria-describedby={
             inputError ? errorId : helperText ? helperId : undefined
           }
-          className={`block min-w-0 flex-1 rounded-xl border bg-[var(--se-surface)] px-3.5 py-2.5 text-sm text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:outline-none focus:ring-2 disabled:opacity-60 ${
+          className={`block min-h-[44px] min-w-0 flex-1 rounded-xl border bg-[var(--se-surface)] px-3.5 py-2.5 text-base text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:outline-none focus:ring-2 disabled:opacity-60 md:text-sm ${
             inputError
               ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
               : 'border-[var(--se-border)] focus:border-[var(--se-brand)] focus:ring-[var(--se-brand)]/20'

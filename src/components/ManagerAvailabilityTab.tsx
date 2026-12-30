@@ -267,7 +267,7 @@ export function ManagerAvailabilityTab({ rooms }: ManagerAvailabilityTabProps) {
               id="availability-room-select"
               value={selectedRoomId ?? ''}
               onChange={(event) => setSelectedRoomId(Number(event.target.value))}
-              className="mt-1 rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-3.5 py-2.5 text-sm font-semibold text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20"
+              className="mt-1 min-h-[44px] rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-3.5 py-2.5 text-base font-semibold text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20 md:text-sm"
             >
               {rooms.map((room) => (
                 <option key={room.id} value={room.id}>
@@ -359,7 +359,7 @@ export function ManagerAvailabilityTab({ rooms }: ManagerAvailabilityTabProps) {
               value={closed ? 'closed' : 'open'}
               disabled={isUpdating}
               onChange={(event) => setClosed(event.target.value === 'closed')}
-              className="mt-1.5 block w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20"
+              className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-3.5 py-2.5 text-base font-medium text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20 md:text-sm"
             >
               <option value="open">Open for booking</option>
               <option value="closed">Closed (block dates)</option>

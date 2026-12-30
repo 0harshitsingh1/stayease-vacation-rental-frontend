@@ -273,13 +273,54 @@
 }
 
 .se-card {
-  background-color: var(--se-surface);
+  position: relative;
   border: 1px solid var(--se-border);
   border-radius: var(--radius-lg);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--se-surface) 92%, transparent) 0%,
+    color-mix(in srgb, var(--se-surface-soft) 80%, transparent) 100%
+  );
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   box-shadow: var(--se-glass-highlight), var(--se-shadow-card);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms ease;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.dark .se-card {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 39, 62, 0.86) 0%,
+    rgba(17, 25, 42, 0.78) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Masked 1px glowing gradient border that lights up on hover */
+.se-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 77, 109, 0.88) 0%,
+    rgba(109, 74, 255, 0.78) 52%,
+    rgba(34, 211, 238, 0.85) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .se-card-img {
@@ -289,7 +330,16 @@
 @media (hover: hover) and (pointer: fine) {
   .se-card:hover {
     transform: translateY(-4px);
-    box-shadow: var(--se-glass-highlight), var(--se-shadow-card-hover);
+    border-color: transparent;
+    box-shadow:
+      var(--se-glass-highlight),
+      var(--se-shadow-card-hover),
+      0 0 24px -8px rgba(255, 77, 109, 0.42),
+      0 0 32px -10px rgba(34, 211, 238, 0.32);
+  }
+
+  .se-card:hover::before {
+    opacity: 1;
   }
 
   .se-card:hover .se-card-img {
@@ -700,6 +750,10 @@
     transform: none;
   }
 
+  .se-card::before {
+    transition: none !important;
+  }
+
   .se-card:hover .se-card-img {
     transform: none;
   }
@@ -724,10 +778,235 @@
     transform: none !important;
   }
 
+  .se-vhs-book-btn,
+  .se-vhs-book-btn::before,
+  .se-vhs-book-btn::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .se-vhs-book-btn:hover {
+    text-shadow: none !important;
+  }
+
+  .se-ripple-wave-ring {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .se-nav-glow::after,
+  .se-nav-glow:hover {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+  }
+
   .se-nav-link::after,
   .se-arrow-nudge,
   .se-collapse {
     transition: none !important;
+  }
+}
+
+@layer components {
+  /* Glow Beam Shadow hover effect on dark pill navbar links (rose-coral + cyan beam) */
+  .se-nav-glow {
+    position: relative;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      text-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .se-nav-glow::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 77, 109, 0) 0%,
+      rgba(255, 117, 143, 0.98) 42%,
+      rgba(34, 211, 238, 0.95) 68%,
+      rgba(34, 211, 238, 0) 100%
+    );
+    box-shadow:
+      0 0 10px rgba(255, 77, 109, 0.92),
+      0 0 20px rgba(34, 211, 238, 0.55);
+    opacity: 0;
+    transform: scaleX(0.35);
+    transition:
+      opacity 220ms ease,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .se-nav-glow:hover {
+      color: #ffffff;
+      text-shadow:
+        0 0 8px rgba(255, 255, 255, 0.85),
+        0 0 18px rgba(255, 77, 109, 0.85),
+        0 0 28px rgba(34, 211, 238, 0.55);
+    }
+
+    .se-nav-glow:hover::after {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+}
+
+@layer components {
+  /* Scotch VHS cassette-inspired Book button (refined modern midnight + coral/rose/violet/cyan stripes) */
+  .se-vhs-book-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background-color: #0f1220;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      0 10px 24px -10px rgba(15, 23, 42, 0.65);
+    transition:
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease,
+      text-shadow 180ms ease;
+  }
+
+  /* Crisp diagonal retro-modern stripes peeking along the edge */
+  .se-vhs-book-btn::before {
+    content: '';
+    position: absolute;
+    inset: -40% -25%;
+    z-index: -2;
+    background: linear-gradient(
+      118deg,
+      #0f1220 0%,
+      #0f1220 50%,
+      #ff4d6d 50%,
+      #ff4d6d 62%,
+      #c93b7b 62%,
+      #c93b7b 73%,
+      #6d4aff 73%,
+      #6d4aff 85%,
+      #22d3ee 85%,
+      #22d3ee 100%
+    );
+    opacity: 0.96;
+    transform: translateX(6%);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Subtle dark scrim + fine VHS scanlines so label stays razor sharp */
+  .se-vhs-book-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(15, 18, 32, 0.9) 0%,
+        rgba(15, 18, 32, 0.72) 55%,
+        rgba(15, 18, 32, 0.18) 100%
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.055) 0px,
+        rgba(255, 255, 255, 0.055) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    opacity: 0.9;
+    transition: opacity 220ms ease;
+  }
+
+  .se-vhs-book-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .se-vhs-book-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      text-shadow:
+        -1.5px 0 0 rgba(255, 77, 109, 0.9),
+        1.5px 0 0 rgba(34, 211, 238, 0.85);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 12px 28px -10px rgba(255, 77, 109, 0.55),
+        0 6px 20px -8px rgba(34, 211, 238, 0.45);
+    }
+
+    .se-vhs-book-btn:hover:not(:disabled)::before {
+      transform: translateX(-14%);
+    }
+
+    .se-vhs-book-btn:hover:not(:disabled)::after {
+      opacity: 0.72;
+    }
+  }
+
+  /* Concentric Ripple Wave rings emanating from center on hover */
+  .se-ripple-wave-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+
+  .se-ripple-wave-ring-1 {
+    border: 1.5px solid rgba(255, 77, 109, 0.9);
+    background: radial-gradient(circle, rgba(255, 77, 109, 0.25), transparent 70%);
+  }
+
+  .se-ripple-wave-ring-2 {
+    border: 1.5px solid rgba(109, 74, 255, 0.85);
+    background: radial-gradient(circle, rgba(109, 74, 255, 0.2), transparent 70%);
+  }
+
+  .se-ripple-wave-ring-3 {
+    border: 1.5px solid rgba(34, 211, 238, 0.85);
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.18), transparent 70%);
+  }
+
+  @keyframes se-ripple-wave {
+    0% {
+      opacity: 0.8;
+      transform: translate(-50%, -50%) scale(0.45);
+    }
+    70% {
+      opacity: 0.28;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(8.5);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .se-vhs-book-btn:hover:not(:disabled) .se-ripple-wave-ring-1 {
+      animation: se-ripple-wave 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .se-vhs-book-btn:hover:not(:disabled) .se-ripple-wave-ring-2 {
+      animation: se-ripple-wave 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s infinite;
+    }
+
+    .se-vhs-book-btn:hover:not(:disabled) .se-ripple-wave-ring-3 {
+      animation: se-ripple-wave 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s infinite;
+    }
   }
 }
 

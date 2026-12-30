@@ -105,7 +105,7 @@ export function LoginPage() {
   }
 
   const inputClass = (hasError: boolean) =>
-    `mt-1.5 block min-h-[46px] w-full rounded-xl border bg-[var(--se-surface-soft)] px-4 py-2.5 text-sm text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 dark:bg-[#161f33] ${
+    `mt-1.5 block min-h-[46px] w-full rounded-xl border bg-[var(--se-surface-soft)] px-4 py-2.5 text-base text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 md:text-sm dark:bg-[#161f33] ${
       hasError
         ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
         : 'border-[var(--se-border)] focus:border-[var(--se-brand)] focus:ring-[var(--se-brand)]/20'
@@ -122,7 +122,7 @@ export function LoginPage() {
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-[var(--se-text-muted)] transition hover:bg-[var(--se-surface-soft)] hover:text-[var(--se-text)]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[var(--se-text-muted)] transition hover:bg-[var(--se-surface-soft)] hover:text-[var(--se-text)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to home
@@ -134,7 +134,7 @@ export function LoginPage() {
             aria-label={
               theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
             }
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text-muted)] transition hover:text-[var(--se-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--se-brand)]"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text-muted)] transition hover:text-[var(--se-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--se-brand)] md:h-9 md:w-9"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4" aria-hidden="true" />

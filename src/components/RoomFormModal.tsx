@@ -119,7 +119,7 @@ export function RoomFormModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="toast-enter my-8 w-full max-w-2xl rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] p-6 shadow-2xl focus:outline-none sm:p-7"
+        className="toast-enter my-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] p-5 shadow-2xl focus:outline-none sm:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

@@ -250,7 +250,7 @@ export function ProfilePage() {
                   size="sm"
                   disabled={isLoadingFresh}
                   onClick={() => void loadFreshProfile()}
-                  className="min-h-[38px] w-full shrink-0 sm:w-auto"
+                  className="min-h-[44px] w-full shrink-0 sm:w-auto md:min-h-[38px]"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${isLoadingFresh ? 'animate-spin' : ''}`}

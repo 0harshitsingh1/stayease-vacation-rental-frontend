@@ -4,7 +4,6 @@ import { getAmenityIcon } from '../lib/amenityIcons';
 import { formatInr } from '../lib/hotelSearch';
 import { getMatchedRoomFallback, getRoomSampleKey } from '../lib/sampleImages';
 import type { Room } from '../types/hotel';
-import { Button } from './Button';
 import { ImageWithFallback } from './ImageWithFallback';
 
 interface RoomCardProps {
@@ -145,22 +144,35 @@ export function RoomCard({
           <span className="text-xs text-[var(--se-text-muted)]">
             Exact total is returned by the server at checkout.
           </span>
-          <Button
+          <button
             type="button"
-            variant="primary"
             onClick={() => onBook(room)}
             disabled={isBooking || disableBooking}
-            className="min-w-[120px]"
+            className="se-vhs-book-btn inline-flex min-h-[44px] min-w-[140px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold uppercase tracking-[0.08em] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4d6d] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--se-surface)] disabled:cursor-not-allowed disabled:opacity-55"
           >
-            {isBooking ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Booking...
-              </>
-            ) : (
-              'Book'
-            )}
-          </Button>
+            <span
+              aria-hidden="true"
+              className="se-ripple-wave-ring se-ripple-wave-ring-1"
+            />
+            <span
+              aria-hidden="true"
+              className="se-ripple-wave-ring se-ripple-wave-ring-2"
+            />
+            <span
+              aria-hidden="true"
+              className="se-ripple-wave-ring se-ripple-wave-ring-3"
+            />
+            <span className="relative z-10 inline-flex items-center gap-2">
+              {isBooking ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Booking...
+                </>
+              ) : (
+                'Book'
+              )}
+            </span>
+          </button>
         </div>
       </div>
     </article>

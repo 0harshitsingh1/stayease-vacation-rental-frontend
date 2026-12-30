@@ -564,7 +564,7 @@ export function BookingCheckoutPage() {
                             )
                           }
                           placeholder="Full name"
-                          className={`mt-1.5 block w-full rounded-xl border bg-[var(--se-surface)] px-3.5 py-2.5 text-sm text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:outline-none focus:ring-2 disabled:opacity-65 ${
+                          className={`mt-1.5 block min-h-[44px] w-full rounded-xl border bg-[var(--se-surface)] px-3.5 py-2.5 text-base text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:outline-none focus:ring-2 disabled:opacity-65 md:text-sm ${
                             rowError?.name
                               ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
                               : 'border-[var(--se-border)] focus:border-[var(--se-brand)] focus:ring-[var(--se-brand)]/20'
@@ -599,7 +599,7 @@ export function BookingCheckoutPage() {
                               event.target.value as GuestGander,
                             )
                           }
-                          className="mt-1.5 block w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-3.5 py-2.5 text-sm text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20 disabled:opacity-65"
+                          className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-3.5 py-2.5 text-base text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20 disabled:opacity-65 md:text-sm"
                         >
                           {GANDER_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -636,7 +636,7 @@ export function BookingCheckoutPage() {
                             )
                           }
                           placeholder="28"
-                          className={`tabular-nums mt-1.5 block w-full rounded-xl border bg-[var(--se-surface)] px-3.5 py-2.5 text-sm text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:outline-none focus:ring-2 disabled:opacity-65 ${
+                          className={`tabular-nums mt-1.5 block min-h-[44px] w-full rounded-xl border bg-[var(--se-surface)] px-3.5 py-2.5 text-base text-[var(--se-text)] placeholder:text-[var(--se-text-muted)]/60 transition focus:outline-none focus:ring-2 disabled:opacity-65 md:text-sm ${
                             rowError?.age
                               ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
                               : 'border-[var(--se-border)] focus:border-[var(--se-brand)] focus:ring-[var(--se-brand)]/20'

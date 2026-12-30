@@ -538,7 +538,7 @@ export function SunsetScrollShowcase({
             onMouseLeave={() => setIsHovered(false)}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="relative mt-6 flex h-[420px] w-full flex-col justify-end overflow-hidden rounded-3xl border border-white/20 bg-[#0f172a] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.55)] md:h-[520px]"
+            className="relative mt-6 flex h-[380px] w-full flex-col justify-end overflow-hidden rounded-3xl border border-white/20 bg-[#0f172a] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.55)] sm:h-[420px] md:h-[clamp(400px,56svh,520px)]"
           >
             {slides.map((slide, index) => {
               const isActive = index === activeIndex;
@@ -607,7 +607,7 @@ export function SunsetScrollShowcase({
                 onClick={() => setUserPaused((prev) => !prev)}
                 aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
                 aria-pressed={userPaused}
-                className="se-glass-panel flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white/25 active:scale-95"
+                className="se-glass-panel flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/25 active:scale-95 md:h-9 md:w-9"
               >
                 {userPaused ? (
                   <Play className="h-3.5 w-3.5 translate-x-[1px]" aria-hidden="true" />
@@ -615,7 +615,7 @@ export function SunsetScrollShowcase({
                   <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
               </button>
-              <span className="se-glass-panel tabular-nums inline-flex h-9 items-center rounded-full px-3.5 text-xs font-bold text-white">
+              <span className="se-glass-panel tabular-nums inline-flex h-11 items-center rounded-full px-3.5 text-xs font-bold text-white md:h-9">
                 {activeIndex + 1} / {slides.length}
               </span>
             </div>
@@ -653,7 +653,7 @@ export function SunsetScrollShowcase({
                 />
                 {activeSlide.region}
               </p>
-              <h3 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-5xl">
+              <h3 className="font-display mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-5xl">
                 {activeSlide.name}
               </h3>
               <p className="mt-1.5 max-w-lg text-sm font-medium text-white/92 drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] sm:text-base">
@@ -753,7 +753,7 @@ export function SunsetScrollShowcase({
               ref={modalRef}
               tabIndex={-1}
               data-lenis-prevent
-              className="toast-enter my-6 max-h-[88vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)] p-6 shadow-2xl focus:outline-none sm:p-8"
+              className="toast-enter my-4 max-h-[min(88dvh,720px)] w-full max-w-5xl overflow-y-auto rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)] p-5 shadow-2xl focus:outline-none sm:p-8"
             >
               <div className="sticky -top-6 -mx-6 mb-6 flex items-start justify-between gap-4 border-b border-[var(--se-border)] bg-[var(--se-surface)]/95 px-6 pb-4 pt-6 backdrop-blur sm:-top-8 sm:-mx-8 sm:px-8 sm:pt-8">
                 <div>

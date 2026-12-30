@@ -150,7 +150,7 @@ export function BookingBillModal({
           prefersReducedMotion ? undefined : { opacity: 1, scale: 1, y: 0 }
         }
         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className="se-bill-printable flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] shadow-2xl focus:outline-none print:max-h-none print:border-0 print:bg-white print:text-slate-900"
+        className="se-bill-printable flex max-h-[min(90dvh,720px)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] shadow-2xl focus:outline-none print:max-h-none print:border-0 print:bg-white print:text-slate-900"
       >
         {/* 1. HEADER: logo, StayEase, "Booking Bill", booking #, booked date & status */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--se-border)] px-4 py-3.5 sm:px-6 print:border-slate-200">
@@ -188,7 +188,7 @@ export function BookingBillModal({
             type="button"
             onClick={onClose}
             aria-label="Close bill"
-            className="se-bill-no-print flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--se-text-muted)] transition hover:bg-[var(--se-surface-soft)] hover:text-[var(--se-text)]"
+            className="se-bill-no-print flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--se-text-muted)] transition hover:bg-[var(--se-surface-soft)] hover:text-[var(--se-text)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

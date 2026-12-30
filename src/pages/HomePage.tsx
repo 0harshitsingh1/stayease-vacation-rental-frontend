@@ -183,7 +183,7 @@ export function HomePage() {
       <div className="relative z-20 mx-auto max-w-[1600px] px-3 pt-3 sm:px-5 sm:pt-4 lg:px-6 lg:pt-5">
         <section
           aria-label="Find your perfect stay"
-          className="se-poster-card relative flex min-h-[520px] w-full flex-col justify-end rounded-[24px] bg-[#0f172a] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.45)] ring-1 ring-white/20 sm:min-h-[580px] sm:rounded-[28px] lg:min-h-[650px] lg:rounded-[32px]"
+          className="se-poster-card relative flex min-h-[500px] w-full flex-col justify-end rounded-[24px] bg-[#0f172a] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.45)] ring-1 ring-white/20 sm:min-h-[560px] sm:rounded-[28px] lg:min-h-[min(640px,calc(100svh-36px))] lg:rounded-[32px]"
         >
           {/* Overflow-clipped photo layer so search dropdowns extend cleanly outside */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] sm:rounded-[28px] lg:rounded-[32px]">

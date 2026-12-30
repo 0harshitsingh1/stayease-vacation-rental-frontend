@@ -320,7 +320,7 @@ export function DateRangePicker({
           role="dialog"
           aria-label="Choose check-in and check-out dates"
           data-lenis-prevent
-          className={`toast-enter absolute left-1/2 top-full z-50 mt-3 w-[min(340px,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl p-4 ${popoverSurfaceClass}`}
+          className={`toast-enter absolute left-1/2 top-full z-50 mt-3 max-h-[min(460px,calc(100dvh-6rem))] w-[min(340px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl p-4 ${popoverSurfaceClass}`}
         >
           <div className="mb-3 flex items-center justify-between">
             <button
@@ -328,7 +328,7 @@ export function DateRangePicker({
               disabled={!canGoPrev}
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
-              className={`btn-press flex h-10 w-10 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-35 md:h-9 md:w-9 ${
+              className={`btn-press flex h-11 w-11 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-35 md:h-9 md:w-9 ${
                 glass
                   ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
                   : 'border-[var(--se-border)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
@@ -469,7 +469,7 @@ export function DateRangePicker({
                 setSelectingEnd(false);
                 setHoveredDate(null);
               }}
-              className={`btn-press min-h-[36px] rounded-full px-3.5 py-1 font-semibold transition ${
+              className={`btn-press min-h-[44px] rounded-full px-4 py-1 font-semibold transition md:min-h-[36px] md:px-3.5 ${
                 glass
                   ? 'text-[#ff8596] hover:bg-white/10'
                   : 'text-[var(--se-brand)] hover:bg-[var(--se-brand-soft)]'

@@ -479,7 +479,7 @@ export function SearchResultsPage() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => setMaxPrice(option.value)}
-                          className={`btn-press min-h-[40px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                          className={`btn-press min-h-[44px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition md:min-h-[40px] ${
                             active
                               ? 'bg-[var(--se-brand-cta)] text-white'
                               : 'border border-[var(--se-border)] bg-[var(--se-surface-soft)] text-[var(--se-text)] hover:border-[var(--se-brand)]/50'
@@ -506,7 +506,7 @@ export function SearchResultsPage() {
                     onChange={(event) =>
                       setSortBy(event.target.value as SortOption)
                     }
-                    className="block min-h-[44px] w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2 text-sm font-medium text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none sm:max-w-xs"
+                    className="block min-h-[44px] w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2 text-base font-medium text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none sm:max-w-xs md:text-sm"
                   >
                     <option value="default">Recommended</option>
                     <option value="price_asc">Price: Low to High</option>
@@ -529,7 +529,7 @@ export function SearchResultsPage() {
                             type="button"
                             onClick={() => toggleAmenity(amenity)}
                             aria-pressed={selected}
-                            className={`btn-press min-h-[38px] rounded-full px-3 py-1 text-xs font-medium transition ${
+                            className={`btn-press min-h-[44px] rounded-full px-3.5 py-1 text-xs font-medium transition md:min-h-[38px] md:px-3 ${
                               selected
                                 ? 'bg-[var(--se-text)] text-[var(--se-bg)]'
                                 : 'border border-[var(--se-border)] bg-transparent text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'

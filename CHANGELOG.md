@@ -2,6 +2,47 @@
 
 All notable changes to the StayEase frontend will be documented in this file.
 
+## [0.28.5] - 2026-12-30
+
+### Changed
+
+- Added a **glowing gradient glassmorphism** effect to `.se-card` in [index.css](src/index.css): frosted translucent surface (`backdrop-filter: blur(14px) saturate(145%)`) tuned for both light and dark modes, with a masked `1.5px` coral-violet-cyan gradient border (`#ff4d6d` → `#6d4aff` → `#22d3ee`) and soft ambient glow shadow on pointer hover. Honors `prefers-reduced-motion`.
+
+## [0.28.4] - 2026-12-30
+
+### Added
+
+- Added a **concentric Ripple Wave** hover animation (`.se-ripple-wave-ring` in [index.css](src/index.css)) to the **Book** button in [RoomCard.tsx](src/components/RoomCard.tsx): three staggered expanding circles (`#ff4d6d`, `#6d4aff`, `#22d3ee`) radiate smoothly outward from the button's center on hover, respecting `prefers-reduced-motion`.
+
+## [0.28.3] - 2026-12-30
+
+### Changed
+
+- Upgraded color palette on `.se-vhs-book-btn` (`RoomCard` **Book** button) and `.se-nav-glow` (`Navbar` hover glow beam) in [index.css](src/index.css) to a cohesive modern midnight (`#0f1220`), electric coral (`#ff4d6d`), rose-magenta (`#c93b7b`), violet (`#6d4aff`), and crisp cyan (`#22d3ee`) palette.
+
+## [0.28.2] - 2026-12-30
+
+### Changed
+
+- Added **Glow Beam Shadow** hover effect (`.se-nav-glow` in `src/index.css`) to desktop navigation links in `src/components/Navbar.tsx`: layered coral/white glowing `text-shadow` paired with a soft glowing beam underline on pointer hover, honoring `prefers-reduced-motion`.
+
+## [0.28.1] - 2026-12-30
+
+### Changed
+
+- Styled the **Book** button in `src/components/RoomCard.tsx` with a **Scotch VHS cassette** effect (`.se-vhs-book-btn` in `src/index.css`): dark charcoal body, diagonal retro rainbow-sunset stripes (`#e8475f`, `#f47a38`, `#f5b82e`, `#1fa69a`, `#1e3a5f`), fine horizontal scanlines, subtle RGB chromatic hover shimmer and ribbon slide, tactile press feel, and full `prefers-reduced-motion` support.
+
+## [0.28.0] - 2026-12-30
+
+### Changed
+
+- **Full Responsive Polish (`360px`–`1440px` & `768px`-tall laptops)**:
+  - Upgraded mobile input/select font size to `16px` (`text-base md:text-sm`) across `Input`, `MultiValueListInput`, `EditProfileModal`, `BookingDatesModal`, `LoginPage`, `SignupPage`, `SearchResultsPage`, `BookingCheckoutPage`, and `ManagerAvailabilityTab` to eliminate iOS auto-zoom.
+  - Raised mobile tap targets to `>= 44px` across filter chips, calendar controls, modal close buttons, slideshow pause/counter badges, auth top bar controls, and Profile retry button.
+  - Added dynamic viewport height bounds and internal scrolling (`max-h-[calc(100dvh-2rem)] overflow-y-auto`, portaled `BookingDatesModal`) across `HotelFormModal`, `RoomFormModal`, `EditProfileModal`, `BookingDatesModal`, `BookingBillModal`, `DateRangePicker`, and `SunsetScrollShowcase` gallery modal.
+  - Tuned Home hero poster (`lg:min-h-[min(640px,calc(100svh-36px))]`) and Destinations showcase (`md:h-[clamp(400px,56svh,520px)]`, `text-[26px] sm:text-5xl` mobile city title) so key content, arrows, and thumbnails remain reachable on `360px` phones and `1366×768` laptops.
+  - Added bottom clearance on `HotelDetailsPage` mobile/tablet view so the fixed Book bar never overlaps content below.
+
 ## [0.27.4] - 2026-12-30
 
 ### Changed

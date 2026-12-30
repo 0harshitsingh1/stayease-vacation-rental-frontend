@@ -90,7 +90,7 @@ export function Navbar() {
   }
 
   const linkClass = (isActive: boolean) =>
-    `inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8475f] ${
+    `se-nav-glow inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8475f] ${
       isActive
         ? 'bg-white/15 text-white'
         : 'text-white/80 hover:bg-white/10 hover:text-white'

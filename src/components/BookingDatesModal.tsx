@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { BedDouble, X } from 'lucide-react';
 import {
   addDaysToDateString,
@@ -87,8 +88,9 @@ export function BookingDatesModal({
     onConfirm({ checkInDate, checkOutDate, roomsCount: parsedRooms });
   }
 
-  return (
+  return createPortal(
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
@@ -97,7 +99,7 @@ export function BookingDatesModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="toast-enter w-full max-w-md rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)] p-6 shadow-2xl focus:outline-none"
+        className="toast-enter max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)] p-5 shadow-2xl focus:outline-none sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -157,20 +159,30 @@ export function BookingDatesModal({
                 setRoomsCount(event.target.value);
                 if (error) setError(null);
               }}
-              className="tabular-nums mt-1.5 block w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2.5 text-sm text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20"
+              className="tabular-nums mt-1.5 block min-h-[44px] w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2.5 text-base text-[var(--se-text)] transition focus:border-[var(--se-brand)] focus:bg-[var(--se-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--se-brand)]/20 md:text-sm"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2">
-            <Button type="button" variant="secondary" onClick={onClose}>
+          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:items-center sm:justify-end">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onClose}
+              className="min-h-[44px] w-full sm:w-auto"
+            >
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
+            <Button
+              type="submit"
+              variant="primary"
+              className="min-h-[44px] w-full sm:w-auto"
+            >
               {submitLabel}
             </Button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

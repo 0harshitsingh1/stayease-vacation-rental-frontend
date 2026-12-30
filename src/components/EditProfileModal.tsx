@@ -142,7 +142,7 @@ export function EditProfileModal({
           prefersReducedMotion ? undefined : { opacity: 1, scale: 1, y: 0 }
         }
         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-lg rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] p-5 shadow-2xl focus:outline-none sm:p-6"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] p-5 shadow-2xl focus:outline-none sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -222,7 +222,7 @@ export function EditProfileModal({
                     setFieldErrors((prev) => ({ ...prev, gender: undefined }));
                   }
                 }}
-                className={`mt-1.5 block min-h-[44px] w-full rounded-xl border bg-[var(--se-surface)] px-4 py-2.5 text-sm text-[var(--se-text)] transition focus:outline-none focus:ring-2 disabled:opacity-60 ${
+                className={`mt-1.5 block min-h-[44px] w-full rounded-xl border bg-[var(--se-surface)] px-4 py-2.5 text-base text-[var(--se-text)] transition focus:outline-none focus:ring-2 disabled:opacity-60 md:text-sm ${
                   fieldErrors.gender
                     ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
                     : 'border-[var(--se-border)] focus:border-[var(--se-brand)] focus:ring-[var(--se-brand)]/20'
