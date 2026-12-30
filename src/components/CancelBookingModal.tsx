@@ -1,5 +1,7 @@
+import { createPortal } from 'react-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
-import { formatInr } from '../lib/hotelSearch';
+import { formatDisplayDate, formatInr } from '../lib/hotelSearch';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import type { MyBookingItem } from '../types/booking';
 import { Alert } from './Alert';
@@ -25,27 +27,39 @@ export function CancelBookingModal({
     onClose,
     !isCancelling,
   );
-  return (
-    <div
+  const prefersReducedMotion = useReducedMotion();
+  return createPortal(
+    <motion.div
+      data-lenis-prevent
+      initial={prefersReducedMotion ? undefined : { opacity: 0 }}
+      animate={prefersReducedMotion ? undefined : { opacity: 1 }}
+      transition={{ duration: 0.18 }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cancel-booking-modal-title"
     >
-      <div
+      <motion.div
         ref={dialogRef}
         tabIndex={-1}
-        className="toast-enter w-full max-w-md rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)] p-6 shadow-2xl focus:outline-none"
+        initial={
+          prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96, y: 8 }
+        }
+        animate={
+          prefersReducedMotion ? undefined : { opacity: 1, scale: 1, y: 0 }
+        }
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] p-6 shadow-2xl focus:outline-none"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-300">
-              <AlertTriangle className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-300">
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2
                 id="cancel-booking-modal-title"
-                className="font-display text-2xl font-semibold text-[var(--se-text)]"
+                className="font-display text-xl font-bold text-[var(--se-text)]"
               >
                 Cancel booking #{booking.id}?
               </h2>
@@ -70,7 +84,8 @@ export function CancelBookingModal({
           <p>
             Cancelling this confirmed reservation for{' '}
             <span className="font-semibold text-[var(--se-text)]">
-              {booking.checkInDate} to {booking.checkOutDate}
+              {formatDisplayDate(booking.checkInDate)} →{' '}
+              {formatDisplayDate(booking.checkOutDate)}
             </span>{' '}
             ({formatInr(booking.amount)}) cannot be undone.
           </p>
@@ -110,7 +125,8 @@ export function CancelBookingModal({
             )}
           </Button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useScrollLock } from '../context/useSmoothScroll';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -24,6 +25,7 @@ export function useDialogFocus<T extends HTMLElement>(
 ) {
   const containerRef = useRef<T | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  useScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) {

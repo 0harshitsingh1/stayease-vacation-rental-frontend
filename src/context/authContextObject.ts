@@ -8,7 +8,7 @@ export interface AuthContextValue {
   isInitializing: boolean;
   login: (payload: LoginRequest) => Promise<void>;
   signup: (payload: SignupRequest) => Promise<UserProfile>;
-  logout: () => void;
+  logout: () => Promise<void>;
   refreshProfile: () => Promise<UserProfile>;
 }
 

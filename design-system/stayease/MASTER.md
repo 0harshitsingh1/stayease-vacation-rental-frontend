@@ -1,83 +1,66 @@
 # StayEase Design System — Master Specification
 
-> Generated with `ui-ux-pro-max` for **"vacation rental booking marketplace"** and tailored to StayEase's preferred editorial hospitality direction (warm cream, coral accent, Fraunces + Inter, light and dark mode).
+> Guided by the `ui-ux-pro-max` skill for StayEase's design system, sticky navbar, footer, and home page.
 
 **Project:** StayEase  
 **Updated:** 2026-12-30  
-**Category:** Vacation Rental & Hotel Booking Marketplace
+**Scope:** Design system, Navbar, Footer, Home page, Search Results, Hotel Details, Booking Checkout, Payment Results, My Bookings, and Hotel Manager Dashboard
 
 ---
 
-## Color Tokens
+## Color Tokens & Verified WCAG Contrast
 
-### Light Mode (Default)
+### Light Mode
 
-| Role | Value | CSS Variable |
-| --- | --- | --- |
-| Background | `#FFFAF7` | `--se-bg` |
-| Surface / Card | `#FFFFFF` | `--se-surface` |
-| Soft Surface | `#F6EFEA` | `--se-surface-soft` |
-| Border / Divider | `#EAE0D9` | `--se-border` |
-| Primary Text | `#231B1B` | `--se-text` |
-| Muted Text | `#6B5E5E` | `--se-text-muted` |
-| Brand / Coral CTA | `#E8475F` | `--se-brand` |
-| Brand Hover | `#D6364F` | `--se-brand-hover` |
-| Brand Soft Tint | `#FDECEF` | `--se-brand-soft` |
-| Footer (Editorial) | `#1C1616` | `#1c1616` |
+| Role | Hex | CSS Variable | Measured Contrast |
+| --- | --- | --- | --- |
+| Primary Accent (logo, borders, icons) | `#E8475F` | `--se-brand` | Vibrant coral accent for icons, active rings, and dark-glass search CTA |
+| Primary CTA Fill (buttons with white text) | `#D43449` | `--se-brand-cta` | `4.79:1` vs `#FFFFFF` (**passes WCAG AA**) |
+| Primary CTA Hover | `#C92A40` | `--se-brand-hover` | `5.40:1` vs `#FFFFFF` (**passes WCAG AA**) |
+| Brand Soft Tint | `#FFF0F2` | `--se-brand-soft` | `4.89:1` with `#C92A40` text (**passes WCAG AA**) |
+| Dark Navy Text | `#0F172A` | `--se-text` | `17.85:1` on `#FFFFFF`, `16.74:1` on `#FAF7F5` (**passes AAA**) |
+| Muted Navy-Slate Text | `#475569` | `--se-text-muted` | `7.58:1` on `#FFFFFF`, `7.10:1` on `#FAF7F5` (**passes AAA**) |
+| Warm Off-White Section Surface | `#FAF7F5` | `--se-surface-soft` | Base alternating section surface |
+| Card / Surface | `#FFFFFF` | `--se-surface` | Primary elevated surface |
+| Border / Divider | `#E7E0DB` | `--se-border` | Warm subtle hairline border |
+| Footer | `#0F172A` | — | Dark navy anchor footer |
 
 ### Dark Mode (`.dark`)
 
-| Role | Value | CSS Variable |
-| --- | --- | --- |
-| Background | `#161212` | `--se-bg` |
-| Surface / Card | `#211B1B` | `--se-surface` |
-| Soft Surface | `#2B2323` | `--se-surface-soft` |
-| Border / Divider | `#3A2F2F` | `--se-border` |
-| Primary Text | `#FBF5F2` | `--se-text` |
-| Muted Text | `#B8A8A5` | `--se-text-muted` |
-| Brand / Coral CTA | `#F0586E` | `--se-brand` |
-| Brand Hover | `#F56F82` | `--se-brand-hover` |
-| Brand Soft Tint | `rgba(240, 88, 110, 0.16)` | `--se-brand-soft` |
+- Background `#0F172A`, Surface `#172033`, Soft `#1E293B`, Border `#2E3B52`, Text `#F8FAFC`, Muted `#CBD5E1`, Coral Accent `#F26476`, CTA Fill `#D43449`.
 
 ---
 
 ## Typography
 
-- **Display / Headings:** `Fraunces` (serif, `400–700`, `text-wrap: balance`, `-0.02em` tracking)
-- **Body / UI:** `Inter` (sans-serif, `400–700`)
-- **Numeric Precision:** `font-variant-numeric: tabular-nums` on prices (INR), countdown timers, polling progress, and pagination controls.
-- **Line Wrapping:** `overflow-wrap: anywhere` (`.wrap-anywhere`) on email/address/location tokens.
+- **Headings / Display:** `Plus Jakarta Sans` (`500`, `600`, `700`, `800`), `text-wrap: balance`, `-0.025em` tracking.
+- **Body / UI:** `Inter` (`400`, `500`, `600`, `700`).
+- **Numbers / Prices / Timers:** `font-variant-numeric: tabular-nums`.
 
 ---
 
-## Elevation, Glass & Radii
+## Layout, Spacing (8px Scale) & Elevation
 
-- **Cards:** `rounded-3xl`, `1px solid var(--se-border)`, `.se-glass` specular top highlight + layered warm soft shadow.
-- **Containers / Hero / Modals:** `rounded-[2rem]` (`32px`).
-- **Buttons / Chips / Search Pill:** `rounded-full`.
-- **Inputs / Sub-cards:** `rounded-xl` / `rounded-2xl`.
-- **Icons:** Single icon family (`lucide-react`), decorative icons marked `aria-hidden="true"`.
-
----
-
-## Motion & Micro-Interactions (150–300 ms)
-
-- **Page Enter:** `260ms cubic-bezier(0.22, 1, 0.36, 1)` fade + 8px vertical lift (`PageTransition`).
-- **Scroll Fade-In:** `IntersectionObserver` (`useScrollReveal`) revealing editorial sections at 280ms.
-- **Card Hover (gated with `@media (hover: hover)`):** `-4px` lift + shadow step + image zoom `scale(1.045)`.
-- **Button Press:** `active:scale-[0.975]` + radial ripple (`.btn-press` + `Button`).
-- **Skeleton Shimmer:** Subtle horizontal shimmer sweep (`.se-skeleton`) during loading.
-- **Error Feedback:** `260ms` micro-shake (`.alert-shake`) paired with explicit text error messaging.
-- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` collapses all animations/transitions and renders scroll-reveal sections immediately.
+- **Max Content Width:** `1200px` (`.se-container` / `Section`).
+- **8px Spacing Scale:** `--space-1: 8px`, `--space-2: 16px`, `--space-3: 24px`, `--space-4: 32px`, `--space-6: 48px`, `--space-8: 64px`, `--space-10: 80px`, `--space-12: 96px`.
+- **Corner Radii:** `--radius-sm: 8px`, `--radius-md: 12px`, `--radius-lg: 16px`, `--radius-xl: 24px`.
+- **Shadows:** `--se-shadow-sm`, `--se-shadow-card`, `--se-shadow-card-hover`, `--se-shadow-soft`.
 
 ---
 
-## Accessibility & Responsiveness Checklist
+## Reusable Primitives (`src/components/`)
 
-- Skip-to-main-content link targeting `#main-content` (`tabIndex={-1}`).
-- `scroll-padding-top: 88px` so sticky navigation never obscures focused elements.
-- Visible `:focus-visible` ring (`2px solid var(--se-brand)`) on all interactive controls.
-- Dialog focus trap + `Escape` close + focus restoration (`useDialogFocus`) on modals and photo lightbox.
-- Always-mounted `polite` and `assertive` toast live regions (`ToastViewport`).
-- Responsive across `375px` (mobile), `768px` (tablet), `1024px`, and `1440px` (desktop) with zero horizontal overflow.
-- Note: raw `ui-ux-pro-max` output suggested an aurora sky-blue palette and `Noto Sans Thai`; StayEase intentionally overrides those with the user-requested warm coral/cream/Fraunces/Inter hospitality system.
+- `Button` — tactile press + ripple, accessible `#D43449` primary fill, `secondary`, `ghost`, `danger`, `inverse` variants.
+- `Input` — accessible label, helper text, inline error, `aria-invalid`, `aria-describedby`.
+- `Card` — consistent radius/border/shadow with optional `interactive` hover lift.
+- `Badge` — `brand`, `neutral`, `success`, `warning`, `danger` variants.
+- `Section` — `1200px` max width, 8px-scale vertical rhythm, `default` / `warm` / `dark` tones, optional `IntersectionObserver` scroll reveal.
+- `Skeleton` — shimmer loading placeholder (disabled under `prefers-reduced-motion`).
+
+---
+
+## Breakpoints & Motion
+
+- Responsive checks targeted at **`375px`**, **`768px`**, and **`1440px`**.
+- Hover lift & image zoom gated behind `@media (hover: hover)`.
+- All animations respect `@media (prefers-reduced-motion: reduce)`.

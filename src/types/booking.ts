@@ -34,10 +34,30 @@ export interface Booking {
   amount: number;
 }
 
+export interface HotelContactInfo {
+  address?: string | null;
+  phoneNumber?: string | null;
+  email?: string | null;
+  location?: string | null;
+}
+
+export interface BookingChargeLine {
+  stayDate: string;
+  basePrice: number;
+  surgeCharge: number;
+  occupancyCharge: number;
+  urgencyCharge: number;
+  holidayCharge: number;
+  total: number;
+}
+
 export interface MyBookingItem {
   id: number;
   hotelName: string;
+  hotelCity?: string | null;
+  hotelContactInfo?: HotelContactInfo | null;
   roomType: string;
+  roomCapacity?: number | null;
   roomsCount: number;
   checkInDate: string;
   checkOutDate: string;
@@ -45,6 +65,7 @@ export interface MyBookingItem {
   bookingStatus: BookingStatus | string;
   guests: GuestInput[] | null;
   amount: number;
+  charges?: BookingChargeLine[] | null;
 }
 
 export interface BookingPaymentSessionResponse {

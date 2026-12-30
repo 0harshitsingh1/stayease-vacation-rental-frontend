@@ -1,4 +1,5 @@
 export type UserRole = 'GUEST' | 'HOTEL_MANAGER';
+export type ProfileGender = 'MALE' | 'FEMALE' | 'OTHER';
 
 export interface SignupRequest {
   email: string;
@@ -22,6 +23,12 @@ export interface UserProfile {
   name: string;
   gender: string | null;
   dateOfBirth: string | null;
+}
+
+export interface UpdateProfileRequest {
+  name: string;
+  dateOfBirth: string;
+  gender: ProfileGender;
 }
 
 export interface JwtPayload {

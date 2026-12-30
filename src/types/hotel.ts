@@ -50,3 +50,26 @@ export interface HotelInfoResponse {
   hotel: Hotel;
   rooms: Room[];
 }
+
+export interface HotelMutationPayload {
+  name: string;
+  city: string;
+  photos: string[];
+  amenities: string[];
+  contactInfo: {
+    address: string;
+    phoneNumber: string;
+    email: string;
+    location: string;
+  };
+  active: boolean;
+}
+
+export interface RoomMutationPayload {
+  type: string;
+  basePrice: number;
+  photos: string[];
+  amenities: string[];
+  totalCount: number;
+  capacity: number;
+}

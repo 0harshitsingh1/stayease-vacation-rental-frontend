@@ -55,13 +55,13 @@ export function Pagination({
         type="button"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 0}
-        className="btn-press inline-flex items-center gap-1 rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-sm font-medium text-[var(--se-text)] hover:bg-[var(--se-surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-sm font-semibold text-[var(--se-text)] shadow-[var(--se-shadow-sm)] hover:bg-[var(--se-surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         Previous
       </button>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         {pages.map((entry, index) =>
           entry === 'ellipsis' ? (
             <span
@@ -76,10 +76,10 @@ export function Pagination({
               type="button"
               onClick={() => onPageChange(entry)}
               aria-current={entry === currentPage ? 'page' : undefined}
-              className={`btn-press flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${
+              className={`btn-press tabular-nums flex h-10 min-w-[40px] items-center justify-center rounded-xl px-3 text-sm font-semibold transition ${
                 entry === currentPage
-                  ? 'bg-[var(--se-brand)] text-white shadow-sm'
-                  : 'text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
+                  ? 'bg-[var(--se-brand-cta)] text-white shadow-sm'
+                  : 'border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
               }`}
             >
               {entry + 1}
@@ -92,10 +92,10 @@ export function Pagination({
         type="button"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages - 1}
-        className="btn-press inline-flex items-center gap-1 rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-sm font-medium text-[var(--se-text)] hover:bg-[var(--se-surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-sm font-semibold text-[var(--se-text)] shadow-[var(--se-shadow-sm)] hover:bg-[var(--se-surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         Next
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </nav>
   );

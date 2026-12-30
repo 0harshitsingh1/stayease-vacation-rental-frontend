@@ -20,7 +20,9 @@ export class ErrorBoundary extends Component<
   }
 
   public componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('Unhandled rendering error:', error, info);
+    if (import.meta.env.DEV) {
+      console.error('Unhandled rendering error:', error, info);
+    }
   }
 
   private handleReload = () => {

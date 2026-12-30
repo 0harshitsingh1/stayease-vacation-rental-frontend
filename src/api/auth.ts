@@ -22,3 +22,8 @@ export async function loginUser(
   );
   return data;
 }
+
+export async function logoutUser(): Promise<void> {
+  // Authorization header is automatically omitted by apiClient for /auth/* endpoints.
+  await apiClient.post('/auth/logout');
+}

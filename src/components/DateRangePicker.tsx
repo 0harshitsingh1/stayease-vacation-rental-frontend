@@ -1,16 +1,42 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getTodayDateString, isValidDateString } from '../lib/hotelSearch';
+import {
+  addDaysToDateString,
+  getTodayDateString,
+  isValidDateString,
+} from '../lib/hotelSearch';
+
+export type DatePickerActiveField = 'checkin' | 'checkout' | null;
 
 interface DateRangePickerProps {
   startDate: string;
   endDate: string;
   onChange: (startDate: string, endDate: string) => void;
   variant?: 'pill' | 'modal';
+  glass?: boolean;
   idPrefix?: string;
+  requireEndAfterStart?: boolean;
+  openSignal?: { mode: 'checkin' | 'checkout'; seq: number };
+  externalCloseSignal?: number;
+  onActiveChange?: (active: DatePickerActiveField) => void;
 }
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 function toDateString(year: number, monthIndex: number, day: number): string {
   const m = String(monthIndex + 1).padStart(2, '0');
@@ -25,17 +51,18 @@ function parseMonthYear(dateStr: string): { year: number; month: number } {
   return { year: y, month: m - 1 };
 }
 
-function formatReadableDate(dateStr: string): string {
+/**
+ * Formats yyyy-MM-dd as "Wed, 30 Dec".
+ */
+function formatDateWithWeekday(dateStr: string): string {
   if (!isValidDateString(dateStr)) return 'Select date';
   const [y, m, d] = dateStr.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-  });
+  const date = new Date(y, m - 1, d);
+  return `${WEEKDAYS_SHORT[date.getDay()]}, ${d} ${MONTHS_SHORT[date.getMonth()]}`;
 }
 
 function formatMonthHeading(year: number, month: number): string {
-  return new Date(year, month, 1).toLocaleDateString(undefined, {
+  return new Date(year, month, 1).toLocaleDateString('en-US', {
     month: 'long',
     year: 'numeric',
   });
@@ -46,7 +73,12 @@ export function DateRangePicker({
   endDate,
   onChange,
   variant = 'pill',
+  glass = false,
   idPrefix = 'date-range',
+  requireEndAfterStart = false,
+  openSignal,
+  externalCloseSignal,
+  onActiveChange,
 }: DateRangePickerProps) {
   const today = getTodayDateString();
   const [isOpen, setIsOpen] = useState(false);
@@ -54,6 +86,31 @@ export function DateRangePicker({
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const [view, setView] = useState(() => parseMonthYear(startDate));
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!onActiveChange) return;
+    if (!isOpen) {
+      onActiveChange(null);
+    } else {
+      onActiveChange(selectingEnd ? 'checkout' : 'checkin');
+    }
+  }, [isOpen, selectingEnd, onActiveChange]);
+
+  useEffect(() => {
+    if (!openSignal) return;
+    const pickEnd = openSignal.mode === 'checkout';
+    setView(parseMonthYear(pickEnd && endDate ? endDate : startDate));
+    setSelectingEnd(pickEnd);
+    setIsOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSignal?.seq]);
+
+  useEffect(() => {
+    if (!externalCloseSignal) return;
+    setIsOpen(false);
+    setSelectingEnd(false);
+    setHoveredDate(null);
+  }, [externalCloseSignal]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -102,6 +159,12 @@ export function DateRangePicker({
   }, [view.year, view.month]);
 
   function openCalendar(pickEnd: boolean) {
+    if (isOpen && selectingEnd === pickEnd) {
+      setIsOpen(false);
+      setSelectingEnd(false);
+      setHoveredDate(null);
+      return;
+    }
     setView(parseMonthYear(pickEnd && endDate ? endDate : startDate));
     setSelectingEnd(pickEnd);
     setIsOpen(true);
@@ -120,12 +183,20 @@ export function DateRangePicker({
     }
 
     if (!selectingEnd) {
-      const nextEnd = endDate && endDate >= dateStr ? endDate : dateStr;
+      const minNextEnd = requireEndAfterStart
+        ? addDaysToDateString(dateStr, 1)
+        : dateStr;
+      const nextEnd =
+        endDate &&
+        (requireEndAfterStart ? endDate > dateStr : endDate >= dateStr)
+          ? endDate
+          : minNextEnd;
       onChange(dateStr, nextEnd);
       setSelectingEnd(true);
-    } else if (dateStr < startDate) {
-      onChange(dateStr, startDate);
-      setSelectingEnd(true);
+    } else if (
+      requireEndAfterStart ? dateStr <= startDate : dateStr < startDate
+    ) {
+      return;
     } else {
       onChange(startDate, dateStr);
       setSelectingEnd(false);
@@ -140,81 +211,107 @@ export function DateRangePicker({
     (view.year === todayMonth.year && view.month > todayMonth.month);
 
   const previewEnd =
-    selectingEnd && hoveredDate && hoveredDate >= startDate
+    selectingEnd &&
+    hoveredDate &&
+    (requireEndAfterStart ? hoveredDate > startDate : hoveredDate >= startDate)
       ? hoveredDate
       : endDate;
 
+  const isCheckInActive = isOpen && !selectingEnd;
+  const isCheckOutActive = isOpen && selectingEnd;
+
+  const labelClass = glass
+    ? 'text-[12px] font-bold leading-none text-[#d4d0dc]'
+    : 'text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--se-text-muted)]';
+
+  const valueClass = glass
+    ? 'tabular-nums mt-1 block whitespace-nowrap text-[16px] font-semibold leading-tight text-white md:text-[13.5px] lg:text-[17px]'
+    : 'tabular-nums mt-0.5 block whitespace-nowrap text-[14px] font-semibold leading-tight text-[var(--se-text)]';
+
+  const iconClass = glass
+    ? 'h-3.5 w-3.5 shrink-0 text-[#e8475f]'
+    : 'h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]';
+
+  function getTriggerClass(active: boolean) {
+    if (variant === 'modal') {
+      return `btn-press min-h-[52px] rounded-2xl border px-3.5 py-2.5 text-left ${
+        active
+          ? 'border-[var(--se-brand)] bg-[var(--se-brand-soft)]'
+          : 'border-[var(--se-border)] bg-[var(--se-surface-soft)] hover:border-[var(--se-brand)]/50'
+      }`;
+    }
+
+    if (glass) {
+      return `flex h-full min-h-[56px] w-full flex-col justify-center rounded-2xl px-4 py-2.5 text-left transition md:min-h-0 md:rounded-full md:px-2.5 lg:px-5 ${
+        active
+          ? 'se-glass-section-active'
+          : 'hover:bg-white/[0.09] focus-visible:bg-white/[0.12]'
+      }`;
+    }
+
+    return `btn-press flex h-full min-h-[48px] w-full flex-col justify-center rounded-2xl px-4 py-2 text-left transition md:rounded-full ${
+      active
+        ? 'bg-[var(--se-surface-soft)] ring-2 ring-[var(--se-brand)]/35'
+        : 'hover:bg-[var(--se-surface-soft)]/70'
+    }`;
+  }
+
+  const popoverSurfaceClass = glass
+    ? 'se-glass-dropdown text-white'
+    : 'border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text)] se-shadow-soft';
+
   return (
-    <div ref={wrapperRef} className="relative">
+    <div ref={wrapperRef} className="relative h-full w-full">
       <div
         className={
           variant === 'modal'
             ? 'grid grid-cols-2 gap-3'
-            : 'grid grid-cols-2 gap-2'
+            : glass
+              ? 'grid h-full grid-cols-2 gap-2 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-0'
+              : 'grid h-full grid-cols-2 gap-2 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-0'
         }
       >
         <button
           id={`${idPrefix}-start`}
           type="button"
           onClick={() => openCalendar(false)}
-          aria-expanded={isOpen && !selectingEnd}
+          aria-expanded={isCheckInActive}
           aria-haspopup="dialog"
-          className={
-            variant === 'modal'
-              ? `btn-press rounded-2xl border px-3.5 py-2.5 text-left ${
-                  isOpen && !selectingEnd
-                    ? 'border-[var(--se-brand)] bg-[var(--se-brand-soft)]'
-                    : 'border-[var(--se-border)] bg-[var(--se-surface-soft)] hover:border-[var(--se-brand)]/50'
-                }`
-              : `btn-press rounded-2xl px-3 py-1.5 text-left lg:border-r lg:border-[var(--se-border)] lg:px-4 ${
-                  isOpen && !selectingEnd
-                    ? 'bg-[var(--se-surface-soft)]/90 ring-2 ring-[var(--se-brand)]/30'
-                    : 'hover:bg-[var(--se-surface-soft)]/60'
-                }`
-          }
+          className={`${getTriggerClass(isCheckInActive)} ${
+            glass ? 'border border-white/15 bg-white/[0.04] md:border-0 md:bg-transparent' : ''
+          }`}
         >
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]">
-            <Calendar
-              className="h-3.5 w-3.5 text-[var(--se-brand)]"
-              aria-hidden="true"
-            />
+          <span className={`flex items-center gap-1.5 ${labelClass}`}>
+            <Calendar className={iconClass} aria-hidden="true" />
             Check-in
           </span>
-          <span className="tabular-nums mt-1 block text-sm font-medium text-[var(--se-text)]">
-            {formatReadableDate(startDate)}
-          </span>
+          <span className={valueClass}>{formatDateWithWeekday(startDate)}</span>
         </button>
+
+        {variant !== 'modal' && (
+          <span
+            aria-hidden="true"
+            className={`hidden h-8 w-px md:block ${
+              glass ? 'bg-white/[0.16]' : 'bg-[var(--se-border)]'
+            }`}
+          />
+        )}
 
         <button
           id={`${idPrefix}-end`}
           type="button"
           onClick={() => openCalendar(true)}
-          aria-expanded={isOpen && selectingEnd}
+          aria-expanded={isCheckOutActive}
           aria-haspopup="dialog"
-          className={
-            variant === 'modal'
-              ? `btn-press rounded-2xl border px-3.5 py-2.5 text-left ${
-                  isOpen && selectingEnd
-                    ? 'border-[var(--se-brand)] bg-[var(--se-brand-soft)]'
-                    : 'border-[var(--se-border)] bg-[var(--se-surface-soft)] hover:border-[var(--se-brand)]/50'
-                }`
-              : `btn-press rounded-2xl px-3 py-1.5 text-left lg:border-r lg:border-[var(--se-border)] lg:px-4 ${
-                  isOpen && selectingEnd
-                    ? 'bg-[var(--se-surface-soft)]/90 ring-2 ring-[var(--se-brand)]/30'
-                    : 'hover:bg-[var(--se-surface-soft)]/60'
-                }`
-          }
+          className={`${getTriggerClass(isCheckOutActive)} ${
+            glass ? 'border border-white/15 bg-white/[0.04] md:border-0 md:bg-transparent' : ''
+          }`}
         >
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]">
-            <Calendar
-              className="h-3.5 w-3.5 text-[var(--se-brand)]"
-              aria-hidden="true"
-            />
+          <span className={`flex items-center gap-1.5 ${labelClass}`}>
+            <Calendar className={iconClass} aria-hidden="true" />
             Check-out
           </span>
-          <span className="tabular-nums mt-1 block text-sm font-medium text-[var(--se-text)]">
-            {formatReadableDate(endDate)}
-          </span>
+          <span className={valueClass}>{formatDateWithWeekday(endDate)}</span>
         </button>
       </div>
 
@@ -222,7 +319,8 @@ export function DateRangePicker({
         <div
           role="dialog"
           aria-label="Choose check-in and check-out dates"
-          className="toast-enter absolute left-0 top-full z-50 mt-3 w-[min(328px,calc(100vw-2.5rem))] rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)] p-4 se-shadow-soft sm:left-1/2 sm:-translate-x-1/2"
+          data-lenis-prevent
+          className={`toast-enter absolute left-1/2 top-full z-50 mt-3 w-[min(340px,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl p-4 ${popoverSurfaceClass}`}
         >
           <div className="mb-3 flex items-center justify-between">
             <button
@@ -230,32 +328,71 @@ export function DateRangePicker({
               disabled={!canGoPrev}
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
-              className="btn-press flex h-8 w-8 items-center justify-center rounded-full border border-[var(--se-border)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)] disabled:cursor-not-allowed disabled:opacity-35"
+              className={`btn-press flex h-10 w-10 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-35 md:h-9 md:w-9 ${
+                glass
+                  ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                  : 'border-[var(--se-border)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
+              }`}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <p className="font-display text-base font-semibold text-[var(--se-text)]">
+            <p
+              className={`font-display text-base font-semibold ${
+                glass ? 'text-white' : 'text-[var(--se-text)]'
+              }`}
+            >
               {formatMonthHeading(view.year, view.month)}
             </p>
             <button
               type="button"
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
-              className="btn-press flex h-8 w-8 items-center justify-center rounded-full border border-[var(--se-border)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+              className={`btn-press flex h-10 w-10 items-center justify-center rounded-full border transition md:h-9 md:w-9 ${
+                glass
+                  ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                  : 'border-[var(--se-border)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
+              }`}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
 
-          <p className="mb-2 text-center text-[11px] font-medium text-[var(--se-text-muted)]">
-            {selectingEnd ? 'Select check-out date' : 'Select check-in date'}
-          </p>
+          <div className="mb-2.5 flex items-center justify-center gap-2 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setSelectingEnd(false)}
+              className={`rounded-full px-3 py-1 transition ${
+                !selectingEnd
+                  ? 'bg-[#e8475f] font-semibold text-white'
+                  : glass
+                    ? 'text-[#d4d0dc] hover:bg-white/10'
+                    : 'text-[var(--se-text-muted)] hover:bg-[var(--se-surface-soft)]'
+              }`}
+            >
+              Check-in
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectingEnd(true)}
+              className={`rounded-full px-3 py-1 transition ${
+                selectingEnd
+                  ? 'bg-[#e8475f] font-semibold text-white'
+                  : glass
+                    ? 'text-[#d4d0dc] hover:bg-white/10'
+                    : 'text-[var(--se-text-muted)] hover:bg-[var(--se-surface-soft)]'
+              }`}
+            >
+              Check-out
+            </button>
+          </div>
 
           <div className="grid grid-cols-7 gap-y-1 text-center">
             {WEEKDAYS.map((day) => (
               <span
                 key={day}
-                className="pb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--se-text-muted)]"
+                className={`pb-1 text-[11px] font-bold uppercase tracking-wide ${
+                  glass ? 'text-[#d4d0dc]/80' : 'text-[var(--se-text-muted)]'
+                }`}
               >
                 {day}
               </span>
@@ -263,11 +400,15 @@ export function DateRangePicker({
 
             {calendarCells.map((cell, idx) => {
               if (!cell) {
-                return <span key={`empty-${idx}`} className="h-9" />;
+                return <span key={`empty-${idx}`} className="h-10 md:h-9" />;
               }
 
               const dayNum = Number(cell.split('-')[2]);
               const isPast = cell < today;
+              const isBeforeMinEnd =
+                selectingEnd &&
+                (requireEndAfterStart ? cell <= startDate : cell < startDate);
+              const isDisabled = isPast || isBeforeMinEnd;
               const isStart = cell === startDate;
               const isEnd = cell === previewEnd;
               const inRange =
@@ -280,20 +421,26 @@ export function DateRangePicker({
                 <button
                   key={cell}
                   type="button"
-                  disabled={isPast}
+                  disabled={isDisabled}
                   onClick={() => handleDaySelect(cell)}
-                  onMouseEnter={() => selectingEnd && setHoveredDate(cell)}
+                  onMouseEnter={() => selectingEnd && !isDisabled && setHoveredDate(cell)}
                   onMouseLeave={() => selectingEnd && setHoveredDate(null)}
-                  aria-label={cell}
+                  aria-label={formatDateWithWeekday(cell)}
                   aria-pressed={isStart || isEnd}
-                  className={`tabular-nums flex h-9 w-full items-center justify-center text-xs font-semibold transition ${
-                    isPast
-                      ? 'cursor-not-allowed text-[var(--se-text-muted)]/35 line-through'
+                  className={`tabular-nums flex h-10 w-full items-center justify-center text-xs font-semibold transition md:h-9 ${
+                    isDisabled
+                      ? glass
+                        ? 'cursor-not-allowed text-white/25 line-through'
+                        : 'cursor-not-allowed text-[var(--se-text-muted)]/35 line-through'
                       : isStart || isEnd
-                        ? 'rounded-full bg-[var(--se-brand)] text-white shadow-xs'
+                        ? 'rounded-full bg-[#e8475f] text-white shadow-[0_4px_14px_rgba(232,71,95,0.45)]'
                         : inRange
-                          ? 'bg-[var(--se-brand-soft)] text-[var(--se-text)] hover:bg-[var(--se-brand)]/25'
-                          : 'rounded-full text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
+                          ? glass
+                            ? 'bg-[#e8475f]/25 text-white hover:bg-[#e8475f]/40'
+                            : 'bg-[var(--se-brand-soft)] text-[var(--se-text)] hover:bg-[var(--se-brand)]/25'
+                          : glass
+                            ? 'rounded-full text-white hover:bg-white/15'
+                            : 'rounded-full text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
                   }`}
                 >
                   {dayNum}
@@ -302,9 +449,18 @@ export function DateRangePicker({
             })}
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[var(--se-border)] pt-2.5 text-xs">
-            <span className="tabular-nums text-[var(--se-text-muted)]">
-              {formatReadableDate(startDate)} → {formatReadableDate(endDate)}
+          <div
+            className={`mt-3 flex items-center justify-between border-t pt-2.5 text-xs ${
+              glass ? 'border-white/15' : 'border-[var(--se-border)]'
+            }`}
+          >
+            <span
+              className={`tabular-nums font-medium ${
+                glass ? 'text-[#d4d0dc]' : 'text-[var(--se-text-muted)]'
+              }`}
+            >
+              {formatDateWithWeekday(startDate)} →{' '}
+              {formatDateWithWeekday(endDate)}
             </span>
             <button
               type="button"
@@ -313,7 +469,11 @@ export function DateRangePicker({
                 setSelectingEnd(false);
                 setHoveredDate(null);
               }}
-              className="btn-press rounded-full px-3 py-1 font-semibold text-[var(--se-brand)] hover:bg-[var(--se-brand-soft)]"
+              className={`btn-press min-h-[36px] rounded-full px-3.5 py-1 font-semibold transition ${
+                glass
+                  ? 'text-[#ff8596] hover:bg-white/10'
+                  : 'text-[var(--se-brand)] hover:bg-[var(--se-brand-soft)]'
+              }`}
             >
               Done
             </button>

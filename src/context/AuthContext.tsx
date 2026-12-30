@@ -5,7 +5,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { loginUser, refreshAccessToken, signupUser } from '../api/auth';
+import {
+  loginUser,
+  logoutUser,
+  refreshAccessToken,
+  signupUser,
+} from '../api/auth';
 import { registerAuthLifecycleHandlers } from '../api/client';
 import { getUserProfile } from '../api/users';
 import { extractRolesFromToken } from '../lib/jwt';
@@ -96,14 +101,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /**
-   * Clears the in-memory access token and local auth state.
-   *
-   * Limitation: the backend does not expose a logout endpoint, so the
-   * HttpOnly refreshToken cookie remains in the browser until it expires.
-   * Reloading the page after logging out may restore the session via
-   * POST /auth/refresh while that cookie is still valid.
+   * Calls POST /auth/logout (without Authorization header) and clears the
+   * in-memory session only after the backend confirms logout (204).
+   * If the request fails, the error is thrown and local state stays intact.
    */
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    await logoutUser();
     clearSession();
   }, [clearSession]);
 

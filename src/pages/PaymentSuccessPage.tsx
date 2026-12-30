@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, Loader2, RefreshCw } from 'lucide-react';
+import { Clock, Loader2, RefreshCw } from 'lucide-react';
 import { getBookingStatus } from '../api/bookings';
 import { Alert } from '../components/Alert';
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { Card } from '../components/Card';
 import { useToast } from '../context/useToast';
 import {
   clearPendingBooking,
@@ -104,172 +106,205 @@ export function PaymentSuccessPage() {
   const progressPercent = Math.min(100, (elapsedSeconds / 30) * 100);
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-14rem)] max-w-lg flex-col justify-center px-4 py-14 sm:px-6">
-      <div className="rounded-[2rem] border border-[var(--se-border)] bg-[var(--se-surface)] p-8 text-center se-shadow-soft sm:p-10">
-        {pollState === 'missing' && (
-          <>
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--se-surface-soft)] text-[var(--se-text-muted)]">
-              <Clock className="h-8 w-8" />
-            </div>
-            <h1 className="font-display mt-6 text-3xl font-semibold text-[var(--se-text)]">
-              No pending booking found
-            </h1>
-            <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
-              We couldn&apos;t find a booking ID in this browser session to
-              verify payment status.
-            </p>
-            <div className="mt-8 flex justify-center">
-              <Link
-                to="/"
-                className="btn-press rounded-full bg-[var(--se-brand)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--se-brand-hover)]"
-              >
-                Back to home
-              </Link>
-            </div>
-          </>
-        )}
-
-        {pollState === 'polling' && (
-          <>
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--se-brand-soft)] text-[var(--se-brand)]">
-              <Loader2 className="h-8 w-8 animate-spin" />
-            </div>
-            <h1 className="font-display mt-6 text-3xl font-semibold text-[var(--se-text)]">
-              Confirming your stay...
-            </h1>
-            <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
-              Checking payment status for booking{' '}
-              <span className="font-semibold text-[var(--se-text)]">
-                #{bookingId}
-              </span>{' '}
-              <span className="tabular-nums font-semibold text-[var(--se-text)]">
-                ({elapsedSeconds}s / 30s)
-              </span>.
-            </p>
-
-            <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-[var(--se-surface-soft)]">
-              <div
-                className="h-full rounded-full bg-[var(--se-brand)] transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-
-            {latestStatus && (
-              <p className="mt-4 inline-flex rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--se-text)]">
-                Current status: {latestStatus}
+    <div className="min-h-[calc(100vh-72px)] bg-[var(--se-bg)]">
+      <main className="se-container page-enter flex min-h-[calc(100vh-14rem)] flex-col items-center justify-center py-14">
+        <Card
+          padding="lg"
+          className="w-full max-w-lg text-center shadow-[var(--se-shadow-soft)] sm:p-10"
+        >
+          {pollState === 'missing' && (
+            <>
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--se-surface-soft)] text-[var(--se-text-muted)]">
+                <Clock className="h-8 w-8" aria-hidden="true" />
+              </div>
+              <div className="mt-5">
+                <Badge variant="neutral">Session cleared</Badge>
+              </div>
+              <h1 className="font-display mt-3 text-3xl font-bold text-[var(--se-text)]">
+                No pending booking found
+              </h1>
+              <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
+                We couldn&apos;t find a booking ID in this browser session to
+                verify payment status. You can check your latest reservations in
+                My Bookings.
               </p>
-            )}
-          </>
-        )}
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Link
+                  to="/my-bookings"
+                  className="btn-press rounded-xl bg-[var(--se-brand-cta)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--se-brand-hover)]"
+                >
+                  My Bookings
+                </Link>
+                <Link
+                  to="/"
+                  className="btn-press rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+                >
+                  Back to home
+                </Link>
+              </div>
+            </>
+          )}
 
-        {pollState === 'confirmed' && (
-          <>
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <CheckCircle2 className="h-9 w-9" />
-            </div>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
-              Payment verified
-            </p>
-            <h1 className="font-display mt-1.5 text-3xl font-semibold text-[var(--se-text)]">
-              Booking confirmed!
-            </h1>
-            <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
-              Your reservation{' '}
-              <span className="font-semibold text-[var(--se-text)]">
-                #{bookingId}
-              </span>{' '}
-              is confirmed. We&apos;re looking forward to hosting you.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link
-                to="/my-bookings"
-                onClick={() => clearPendingBooking()}
-                className="btn-press rounded-full bg-[var(--se-brand)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--se-brand-hover)]"
-              >
-                View My Bookings
-              </Link>
-              <Link
-                to="/"
-                onClick={() => clearPendingBooking()}
-                className="btn-press rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
-              >
-                Back to home
-              </Link>
-            </div>
-          </>
-        )}
-
-        {pollState === 'pending' && (
-          <>
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
-              <Clock className="h-8 w-8" />
-            </div>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">
-              Still pending
-            </p>
-            <h1 className="font-display mt-1.5 text-3xl font-semibold text-[var(--se-text)]">
-              Confirmation is taking a bit longer
-            </h1>
-            <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
-              Your payment for booking{' '}
-              <span className="font-semibold text-[var(--se-text)]">
-                #{bookingId}
-              </span>{' '}
-              has not been marked as <code>CONFIRMED</code> yet after 30 seconds.
-              It may still be processing with Stripe.
-            </p>
-            {latestStatus && (
-              <p className="mt-4 inline-flex rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200">
-                Latest status: {latestStatus}
+          {pollState === 'polling' && (
+            <div role="status" aria-live="polite">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--se-brand-soft)] text-[var(--se-brand)]">
+                <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" />
+              </div>
+              <div className="mt-5">
+                <Badge variant="brand">Confirming</Badge>
+              </div>
+              <h1 className="font-display mt-3 text-3xl font-bold text-[var(--se-text)]">
+                Confirming your stay...
+              </h1>
+              <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
+                Checking payment confirmation for booking{' '}
+                <span className="tabular-nums font-semibold text-[var(--se-text)]">
+                  #{bookingId}
+                </span>{' '}
+                <span className="tabular-nums font-semibold text-[var(--se-text)]">
+                  ({elapsedSeconds}s / 30s)
+                </span>
+                .
               </p>
-            )}
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                onClick={handleRetryCheck}
-              >
-                <RefreshCw className="h-4 w-4" />
-                Check again
-              </Button>
-              <Link
-                to="/my-bookings"
-                className="btn-press rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
-              >
-                My Bookings
-              </Link>
-            </div>
-          </>
-        )}
 
-        {pollState === 'error' && (
-          <>
-            <div className="text-left">
-              <Alert variant="error">
-                {error ?? 'Failed to verify booking status.'}
-              </Alert>
+              <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-[var(--se-surface-soft)]">
+                <div
+                  className="h-full rounded-full bg-[var(--se-brand)] transition-all duration-300"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+
+              {latestStatus && (
+                <div className="mt-4">
+                  <Badge variant="neutral">
+                    Current status: {latestStatus}
+                  </Badge>
+                </div>
+              )}
             </div>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                onClick={handleRetryCheck}
-              >
-                <RefreshCw className="h-4 w-4" />
-                Retry check
-              </Button>
-              <Link
-                to="/"
-                className="btn-press rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
-              >
-                Back to home
-              </Link>
+          )}
+
+          {pollState === 'confirmed' && (
+            <div role="status" aria-live="polite">
+              <div className="se-check-ring mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-9 w-9"
+                  aria-hidden="true"
+                >
+                  <path d="M5 13l4 4L19 7" className="se-check-path" />
+                </svg>
+              </div>
+              <div className="mt-5">
+                <Badge variant="success">Confirmed</Badge>
+              </div>
+              <h1 className="font-display mt-3 text-3xl font-bold text-[var(--se-text)]">
+                Booking confirmed!
+              </h1>
+              <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
+                Payment is verified and your reservation{' '}
+                <span className="tabular-nums font-semibold text-[var(--se-text)]">
+                  #{bookingId}
+                </span>{' '}
+                is confirmed. You can view your receipt and details anytime in
+                My Bookings.
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Link
+                  to="/my-bookings"
+                  onClick={() => clearPendingBooking()}
+                  className="btn-press rounded-xl bg-[var(--se-brand-cta)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--se-brand-hover)]"
+                >
+                  View My Bookings
+                </Link>
+                <Link
+                  to="/"
+                  onClick={() => clearPendingBooking()}
+                  className="btn-press rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+                >
+                  Back to home
+                </Link>
+              </div>
             </div>
-          </>
-        )}
-      </div>
-    </main>
+          )}
+
+          {pollState === 'pending' && (
+            <div role="status" aria-live="polite">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
+                <Clock className="h-8 w-8" aria-hidden="true" />
+              </div>
+              <div className="mt-5">
+                <Badge variant="warning">Still pending</Badge>
+              </div>
+              <h1 className="font-display mt-3 text-3xl font-bold text-[var(--se-text)]">
+                Confirmation is still pending
+              </h1>
+              <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
+                Your payment for booking{' '}
+                <span className="tabular-nums font-semibold text-[var(--se-text)]">
+                  #{bookingId}
+                </span>{' '}
+                has not been marked as <code>CONFIRMED</code> yet after 30
+                seconds. It may still be processing with Stripe.
+              </p>
+              {latestStatus && (
+                <div className="mt-4">
+                  <Badge variant="warning">Latest status: {latestStatus}</Badge>
+                </div>
+              )}
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  onClick={handleRetryCheck}
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Check again
+                </Button>
+                <Link
+                  to="/my-bookings"
+                  className="btn-press rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+                >
+                  My Bookings
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {pollState === 'error' && (
+            <>
+              <div className="text-left">
+                <Alert variant="error">
+                  {error ?? 'Failed to verify booking status.'}
+                </Alert>
+              </div>
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  onClick={handleRetryCheck}
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Retry check
+                </Button>
+                <Link
+                  to="/my-bookings"
+                  className="btn-press rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+                >
+                  My Bookings
+                </Link>
+              </div>
+            </>
+          )}
+        </Card>
+      </main>
+    </div>
   );
 }

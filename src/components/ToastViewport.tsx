@@ -24,7 +24,7 @@ export function ToastViewport() {
   // Keep live regions permanently mounted before the first toast so screen
   // readers reliably announce incoming polite status and assertive errors.
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0">
+    <div className="pointer-events-none fixed bottom-24 right-4 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0 md:bottom-5 md:right-5">
       <div
         role="status"
         aria-live="polite"

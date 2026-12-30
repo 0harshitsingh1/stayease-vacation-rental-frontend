@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
+import { getAmenityIcon } from '../lib/amenityIcons';
 import { formatInr } from '../lib/hotelSearch';
-import { getFallbackHotelPhoto } from '../lib/stockPhotos';
+import { getHotelSampleKey, getMatchedHotelFallback } from '../lib/sampleImages';
 import type { HotelSearchResultItem } from '../types/hotel';
 import { ImageWithFallback } from './ImageWithFallback';
 
@@ -12,13 +13,13 @@ interface HotelCardProps {
 
 export function HotelCard({ item, backToSearch }: HotelCardProps) {
   const { hotel, price } = item;
-  const fallback = getFallbackHotelPhoto(hotel.id);
   const coverPhoto =
-    hotel.photos && hotel.photos.length > 0 ? hotel.photos[0] : null;
-  const amenities = hotel.amenities?.filter(Boolean) ?? [];
+    hotel.photos?.find((photo) => Boolean(photo?.trim())) ?? null;
+  const amenities = (hotel.amenities ?? [])
+    .map((amenity) => amenity?.trim())
+    .filter((amenity): amenity is string => Boolean(amenity));
   const visibleAmenities = amenities.slice(0, 3);
   const remainingAmenities = amenities.length - visibleAmenities.length;
-  const address = hotel.contactInfo?.address?.trim() || null;
 
   const detailsSearch = (() => {
     if (!backToSearch) return '';
@@ -36,77 +37,80 @@ export function HotelCard({ item, backToSearch }: HotelCardProps) {
     <Link
       to={`/hotels/${hotel.id}${detailsSearch}`}
       state={backToSearch ? { backToSearch } : undefined}
-      className="se-card group flex w-full flex-col overflow-hidden rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--se-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--se-bg)]"
+      className="se-card group flex w-full flex-col overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--se-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--se-bg)]"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--se-surface-soft)]">
         <ImageWithFallback
           src={coverPhoto}
-          fallbackSrc={fallback.url}
-          alt={coverPhoto ? `${hotel.name} in ${hotel.city}` : fallback.alt}
+          sampleKey={getHotelSampleKey(hotel.id)}
+          fallbackSrc={getMatchedHotelFallback(hotel.id, `${hotel.name} ${hotel.city}`)}
+          alt={
+            coverPhoto
+              ? `${hotel.name} in ${hotel.city}`
+              : `${hotel.name} in ${hotel.city} — curated stay photo`
+          }
           className="se-card-img h-full w-full"
         />
-        <span
-          className={`absolute left-3.5 top-3.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md ${
-            hotel.active
-              ? 'bg-emerald-950/65 text-emerald-100'
-              : 'bg-neutral-900/75 text-neutral-100'
-          }`}
-        >
-          {hotel.active ? 'Available' : 'Inactive'}
-        </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-4">
         <div className="min-w-0">
-          <h2 className="font-display truncate text-xl font-semibold text-[var(--se-text)] transition group-hover:text-[var(--se-brand)]">
+          <h2 className="font-display truncate text-base font-bold text-[var(--se-text)] transition group-hover:text-[var(--se-brand-text)] sm:text-lg">
             {hotel.name}
           </h2>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--se-text-muted)]">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]" />
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-[var(--se-text-muted)]">
+            <MapPin
+              className="h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]"
+              aria-hidden="true"
+            />
             <span className="truncate">{hotel.city}</span>
           </p>
         </div>
 
-        <p className="mt-2 truncate text-xs text-[var(--se-text-muted)]/85">
-          {address ?? 'Address provided upon booking'}
-        </p>
-
-        <div className="mt-3.5 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {visibleAmenities.length > 0 ? (
             <>
-              {visibleAmenities.map((amenity) => (
-                <span
-                  key={amenity}
-                  className="rounded-full bg-[var(--se-surface-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--se-text)]"
-                >
-                  {amenity}
-                </span>
-              ))}
+              {visibleAmenities.map((amenity) => {
+                const Icon = getAmenityIcon(amenity);
+                return (
+                  <span
+                    key={amenity}
+                    className="inline-flex items-center gap-1 rounded-full bg-[var(--se-surface-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--se-text)]"
+                  >
+                    <Icon
+                      className="h-3 w-3 shrink-0 text-[var(--se-brand)]"
+                      aria-hidden="true"
+                    />
+                    {amenity}
+                  </span>
+                );
+              })}
               {remainingAmenities > 0 && (
-                <span className="rounded-full bg-[var(--se-surface-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--se-text-muted)]">
-                  +{remainingAmenities} more
+                <span className="inline-flex items-center rounded-full bg-[var(--se-surface-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--se-text-muted)]">
+                  +{remainingAmenities}
                 </span>
               )}
             </>
           ) : (
-            <span className="text-xs italic text-[var(--se-text-muted)]/75">
+            <span className="text-xs text-[var(--se-text-muted)]">
               Amenities not listed
             </span>
           )}
         </div>
 
-        <div className="mt-auto flex items-end justify-between border-t border-[var(--se-border)] pt-4">
-          <div>
-            <span className="font-display tabular-nums text-xl font-semibold text-[var(--se-text)]">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--se-border)] pt-3">
+          <p className="tabular-nums min-w-0 truncate text-sm text-[var(--se-text-muted)]">
+            <span className="font-display text-lg font-bold text-[var(--se-text)]">
               {formatInr(price)}
-            </span>
-            <span className="ml-1.5 text-xs text-[var(--se-text-muted)]">
-              avg / room / night
-            </span>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--se-brand)] transition group-hover:translate-x-0.5">
+            </span>{' '}
+            / night
+          </p>
+          <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--se-brand-text)]">
             View
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight
+              className="se-arrow-nudge h-3.5 w-3.5"
+              aria-hidden="true"
+            />
           </span>
         </div>
       </div>

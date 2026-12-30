@@ -1,5 +1,18 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { BedDouble, MapPin, Search } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
+import { BedDouble, Loader2, MapPin, Minus, Plus, Search } from 'lucide-react';
+import {
+  getCitySuggestions,
+  normalizeCityName,
+  type CitySuggestionMatch,
+} from '../lib/citySearch';
 import {
   addDaysToDateString,
   DEFAULT_ROOM_COUNT,
@@ -8,14 +21,17 @@ import {
   type HotelSearchValidationInput,
 } from '../lib/hotelSearch';
 import { Alert } from './Alert';
-import { Button } from './Button';
-import { DateRangePicker } from './DateRangePicker';
+import { DateRangePicker, type DatePickerActiveField } from './DateRangePicker';
+
+type ActiveSection = 'city' | 'checkin' | 'checkout' | 'rooms' | null;
 
 interface HotelSearchFormProps {
   initialValues?: Partial<HotelSearchValidationInput>;
   onSearch: (values: HotelSearchValidationInput) => void;
   variant?: 'hero' | 'compact';
   submitLabel?: string;
+  focusDateSignal?: number;
+  isLoading?: boolean;
 }
 
 export function HotelSearchForm({
@@ -23,23 +39,46 @@ export function HotelSearchForm({
   onSearch,
   variant = 'hero',
   submitLabel = 'Search',
+  focusDateSignal,
+  isLoading = false,
 }: HotelSearchFormProps) {
   const today = getTodayDateString();
   const defaultStart = initialValues?.startDate ?? today;
   const defaultEnd =
-    initialValues?.endDate ?? addDaysToDateString(defaultStart, 1);
+    initialValues?.endDate && initialValues.endDate > defaultStart
+      ? initialValues.endDate
+      : addDaysToDateString(defaultStart, 1);
 
   const [city, setCity] = useState(initialValues?.city ?? '');
   const [startDate, setStartDate] = useState(defaultStart);
   const [endDate, setEndDate] = useState(defaultEnd);
   const [roomCount, setRoomCount] = useState(
-    String(initialValues?.roomCount ?? DEFAULT_ROOM_COUNT),
+    initialValues?.roomCount ?? DEFAULT_ROOM_COUNT,
   );
   const [error, setError] = useState<string | null>(null);
+  const [cityError, setCityError] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+  const [activeSection, setActiveSection] = useState<ActiveSection>(null);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dateOpenSignal, setDateOpenSignal] = useState<{
+    mode: 'checkin' | 'checkout';
+    seq: number;
+  }>();
+  const [dateCloseSignal, setDateCloseSignal] = useState(0);
+
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const cityWrapperRef = useRef<HTMLDivElement | null>(null);
+  const cityInputRef = useRef<HTMLInputElement | null>(null);
+  const roomsSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (initialValues?.city !== undefined) {
       setCity(initialValues.city);
+      if (initialValues.city.trim()) {
+        setCityError(false);
+      }
     }
     if (initialValues?.startDate !== undefined) {
       setStartDate(initialValues.startDate);
@@ -48,7 +87,7 @@ export function HotelSearchForm({
       setEndDate(initialValues.endDate);
     }
     if (initialValues?.roomCount !== undefined) {
-      setRoomCount(String(initialValues.roomCount));
+      setRoomCount(initialValues.roomCount);
     }
     setError(null);
   }, [
@@ -58,118 +97,475 @@ export function HotelSearchForm({
     initialValues?.roomCount,
   ]);
 
+  useEffect(() => {
+    if (!focusDateSignal) {
+      return;
+    }
+    if (initialValues?.city !== undefined) {
+      setCity(initialValues.city);
+      setCityError(false);
+    }
+    const timer = window.setTimeout(() => {
+      setSuggestionsOpen(false);
+      setDateOpenSignal((prev) => ({
+        mode: 'checkin',
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+    }, 260);
+    return () => window.clearTimeout(timer);
+  }, [focusDateSignal, initialValues?.city]);
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      const target = event.target as Node;
+      if (cityWrapperRef.current && !cityWrapperRef.current.contains(target)) {
+        setSuggestionsOpen(false);
+        setHighlightedIndex(-1);
+        setActiveSection((prev) => (prev === 'city' ? null : prev));
+      }
+      if (roomsSectionRef.current && !roomsSectionRef.current.contains(target)) {
+        setActiveSection((prev) => (prev === 'rooms' ? null : prev));
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const filteredSuggestions = useMemo(
+    () => getCitySuggestions(city, 7),
+    [city],
+  );
+
+  const handleDateActiveChange = useCallback((active: DatePickerActiveField) => {
+    if (active) {
+      setSuggestionsOpen(false);
+      setHighlightedIndex(-1);
+      setActiveSection(active);
+    } else {
+      setActiveSection((prev) =>
+        prev === 'checkin' || prev === 'checkout' ? null : prev,
+      );
+    }
+  }, []);
+
   function handleDateChange(nextStart: string, nextEnd: string) {
     setStartDate(nextStart);
     setEndDate(nextEnd);
-    if (error) {
-      setError(null);
+    if (error) setError(null);
+  }
+
+  function stepRooms(delta: number) {
+    setRoomCount((prev) => Math.max(1, prev + delta));
+    setDateCloseSignal((c) => c + 1);
+    setSuggestionsOpen(false);
+    setActiveSection('rooms');
+    if (error) setError(null);
+  }
+
+  function activateCitySection() {
+    setDateCloseSignal((c) => c + 1);
+    setActiveSection('city');
+    setSuggestionsOpen(true);
+    cityInputRef.current?.focus();
+  }
+
+  function selectSuggestion(suggestion: CitySuggestionMatch) {
+    setCity(suggestion.city);
+    setCityError(false);
+    setError(null);
+    setSuggestionsOpen(false);
+    setHighlightedIndex(-1);
+    setDateOpenSignal((prev) => ({
+      mode: 'checkin',
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+  }
+
+  function handleCityKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSuggestionsOpen(true);
+      setHighlightedIndex((prev) =>
+        filteredSuggestions.length === 0
+          ? -1
+          : (prev + 1) % filteredSuggestions.length,
+      );
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSuggestionsOpen(true);
+      setHighlightedIndex((prev) =>
+        filteredSuggestions.length === 0
+          ? -1
+          : prev <= 0
+            ? filteredSuggestions.length - 1
+            : prev - 1,
+      );
+      return;
+    }
+
+    if (event.key === 'Enter' && suggestionsOpen && highlightedIndex >= 0) {
+      const picked = filteredSuggestions[highlightedIndex];
+      if (picked) {
+        event.preventDefault();
+        selectSuggestion(picked);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      setSuggestionsOpen(false);
+      setHighlightedIndex(-1);
+      setActiveSection(null);
     }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsedRoomCount = Number(roomCount);
+    setDateCloseSignal((c) => c + 1);
+    setSuggestionsOpen(false);
 
-    const validationError = validateHotelSearch({
-      city,
-      startDate,
-      endDate,
-      roomCount: parsedRoomCount,
-    });
-
-    if (validationError) {
-      setError(validationError);
+    if (!city.trim()) {
+      setCityError(true);
+      setError('Enter a city');
+      setActiveSection('city');
+      setShakeKey((k) => k + 1);
+      cityInputRef.current?.focus();
       return;
     }
 
-    setError(null);
-    onSearch({
-      city: city.trim(),
+    const baseError = validateHotelSearch({
+      city,
       startDate,
       endDate,
-      roomCount: parsedRoomCount,
+      roomCount,
     });
+
+    if (baseError) {
+      setCityError(false);
+      setError(baseError);
+      return;
+    }
+
+    if (endDate <= startDate) {
+      setCityError(false);
+      setError('Check-out date must be after the check-in date.');
+      setDateOpenSignal((prev) => ({
+        mode: 'checkout',
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+      return;
+    }
+
+    const normalizedCity = normalizeCityName(city);
+    setCity(normalizedCity);
+    setCityError(false);
+    setError(null);
+    setIsSubmitting(true);
+    onSearch({
+      city: normalizedCity,
+      startDate,
+      endDate,
+      roomCount,
+    });
+    window.setTimeout(() => setIsSubmitting(false), 600);
   }
 
   const isCompact = variant === 'compact';
+  const isGlass = false;
+  const busy = isLoading || isSubmitting;
+
+  const barClass = isCompact
+    ? 'rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] p-3 shadow-sm md:rounded-full md:p-2'
+    : 'rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface)] p-4 shadow-xl md:h-[76px] md:rounded-full md:py-[9px] md:pl-2 md:pr-[9px]';
+
+  const dividerClass = isGlass ? 'bg-white/[0.16]' : 'bg-[var(--se-border)]';
+  const labelClass = isGlass
+    ? 'text-[12px] font-bold leading-none text-[#d4d0dc]'
+    : 'text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--se-text-muted)]';
+  const iconClass = isGlass
+    ? 'h-3.5 w-3.5 shrink-0 text-[#e8475f]'
+    : 'h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]';
+  const valueClass = isGlass
+    ? 'text-[16px] font-semibold leading-tight text-white md:text-[13.5px] lg:text-[17px]'
+    : 'text-[14px] font-semibold leading-tight text-[var(--se-text)]';
+  const stepperBtnClass = isGlass
+    ? 'border-white/25 bg-white/[0.08] text-white hover:bg-white/20 disabled:opacity-35'
+    : 'border-[var(--se-border)] bg-[var(--se-surface-soft)] text-[var(--se-text)] hover:bg-[var(--se-border)]/70 disabled:opacity-35';
+
+  const citySectionState = cityError
+    ? 'se-glass-section-error'
+    : activeSection === 'city'
+      ? isGlass
+        ? 'se-glass-section-active'
+        : 'bg-[var(--se-surface-soft)] ring-2 ring-[var(--se-brand)]/35'
+      : isGlass
+        ? 'hover:bg-white/[0.09]'
+        : 'hover:bg-[var(--se-surface-soft)]/70';
+
+  const roomsSectionState =
+    activeSection === 'rooms'
+      ? isGlass
+        ? 'se-glass-section-active'
+        : 'bg-[var(--se-surface-soft)] ring-2 ring-[var(--se-brand)]/35'
+      : isGlass
+        ? 'hover:bg-white/[0.09]'
+        : 'hover:bg-[var(--se-surface-soft)]/70';
+
+  const listboxId = `city-suggestions-${variant}`;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="w-full">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className={isCompact ? 'w-full' : 'mx-auto w-full max-w-[1000px]'}
+    >
       <div
-        className={`se-glass grid gap-2 rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface)]/95 backdrop-blur-md ${
-          isCompact
-            ? 'p-3 lg:grid-cols-[1.5fr_2fr_0.75fr_auto] lg:items-center'
-            : 'p-4 sm:p-5 lg:grid-cols-[1.5fr_2fr_0.75fr_auto] lg:items-center lg:rounded-full lg:py-2.5 lg:pl-3 lg:pr-2.5'
-        }`}
+        className={`${barClass} grid grid-cols-1 gap-2.5 md:grid-cols-[1.65fr_auto_2.2fr_auto_1.5fr_auto] md:items-center md:gap-0 lg:grid-cols-[2fr_auto_2.4fr_auto_1.3fr_auto]`}
       >
-        <div className="rounded-2xl px-3 py-1.5 transition focus-within:bg-[var(--se-surface-soft)]/70 focus-within:ring-2 focus-within:ring-[var(--se-brand)]/30 lg:rounded-l-full lg:border-r lg:border-[var(--se-border)] lg:pr-4">
-          <label
-            htmlFor={`search-city-${variant}`}
-            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
+        {/* City Section (2fr) */}
+        <div ref={cityWrapperRef} className="relative h-full w-full">
+          <div
+            key={cityError ? shakeKey : 0}
+            onClick={activateCitySection}
+            className={`flex h-full min-h-[56px] cursor-text flex-col justify-center rounded-2xl px-4 py-2.5 transition md:min-h-0 md:rounded-full md:px-3 lg:px-5 ${
+              isGlass
+                ? 'border border-white/15 bg-white/[0.04] md:border-0 md:bg-transparent'
+                : ''
+            } ${citySectionState} ${cityError ? 'alert-shake' : ''}`}
           >
-            <MapPin
-              className="h-3.5 w-3.5 text-[var(--se-brand)]"
-              aria-hidden="true"
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor={`search-city-${variant}`}
+                className={`flex cursor-pointer items-center gap-1.5 ${labelClass}`}
+              >
+                <MapPin className={iconClass} aria-hidden="true" />
+                City
+              </label>
+              {cityError && (
+                <span
+                  role="alert"
+                  className={`text-[11px] font-bold ${
+                    isGlass ? 'text-[#ff8596]' : 'text-[var(--se-brand-text)]'
+                  }`}
+                >
+                  Enter a city
+                </span>
+              )}
+            </div>
+            <input
+              ref={cityInputRef}
+              id={`search-city-${variant}`}
+              type="text"
+              role="combobox"
+              aria-expanded={suggestionsOpen}
+              aria-controls={listboxId}
+              aria-autocomplete="list"
+              aria-invalid={cityError}
+              aria-activedescendant={
+                suggestionsOpen && highlightedIndex >= 0
+                  ? `${listboxId}-opt-${highlightedIndex}`
+                  : undefined
+              }
+              autoComplete="off"
+              value={city}
+              onFocus={() => {
+                setDateCloseSignal((c) => c + 1);
+                setActiveSection('city');
+                setSuggestionsOpen(true);
+              }}
+              onChange={(event) => {
+                setCity(event.target.value);
+                setHighlightedIndex(-1);
+                setSuggestionsOpen(true);
+                if (cityError) setCityError(false);
+                if (error) setError(null);
+              }}
+              onKeyDown={handleCityKeyDown}
+              placeholder={cityError ? 'Enter a city' : 'Where are you going?'}
+              className={`mt-1 block w-full bg-transparent focus:outline-none ${valueClass} ${
+                isGlass
+                  ? cityError
+                    ? 'placeholder:font-semibold placeholder:text-[#ff9aa8]'
+                    : 'placeholder:font-normal placeholder:text-white/60'
+                  : 'placeholder:font-normal placeholder:text-[var(--se-text-muted)]/80'
+              }`}
             />
-            Location
-          </label>
-          <input
-            id={`search-city-${variant}`}
-            type="text"
-            value={city}
-            onChange={(event) => {
-              setCity(event.target.value);
-              if (error) setError(null);
-            }}
-            placeholder="Where to? (e.g. Goa, Jaipur)"
-            className="mt-1 block w-full rounded-lg bg-transparent py-0.5 text-sm font-medium text-[var(--se-text)] placeholder:font-normal placeholder:text-[var(--se-text-muted)]/75 focus:outline-none"
-          />
+          </div>
+
+          {suggestionsOpen && filteredSuggestions.length > 0 && (
+            <ul
+              id={listboxId}
+              role="listbox"
+              aria-label="City suggestions"
+              data-lenis-prevent
+              className={`toast-enter absolute left-0 top-full z-50 mt-3 max-h-72 w-full min-w-[260px] overflow-y-auto rounded-3xl p-2 ${
+                isGlass
+                  ? 'se-glass-dropdown text-white'
+                  : 'border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text)] se-shadow-soft'
+              }`}
+            >
+              {!city.trim() && (
+                <li
+                  role="presentation"
+                  className={`px-3 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-[0.08em] ${
+                    isGlass ? 'text-[#d4d0dc]/80' : 'text-[var(--se-text-muted)]'
+                  }`}
+                >
+                  Popular destinations
+                </li>
+              )}
+              {filteredSuggestions.map((item, idx) => {
+                const isHighlighted = idx === highlightedIndex;
+                return (
+                  <li
+                    key={item.city}
+                    id={`${listboxId}-opt-${idx}`}
+                    role="option"
+                    aria-selected={isHighlighted}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      selectSuggestion(item);
+                    }}
+                    onMouseEnter={() => setHighlightedIndex(idx)}
+                    className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 transition ${
+                      isHighlighted
+                        ? isGlass
+                          ? 'bg-[#e8475f]/25 text-white'
+                          : 'bg-[var(--se-brand-soft)] text-[var(--se-text)]'
+                        : isGlass
+                          ? 'hover:bg-white/10'
+                          : 'hover:bg-[var(--se-surface-soft)]'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                        isGlass
+                          ? 'bg-white/10 text-[#e8475f]'
+                          : 'bg-[var(--se-brand-soft)] text-[var(--se-brand)]'
+                      }`}
+                    >
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-left">
+                      <span className="block truncate text-sm font-semibold">
+                        {item.city}
+                      </span>
+                      <span
+                        className={`block truncate text-xs ${
+                          isGlass
+                            ? 'text-[#d4d0dc]/85'
+                            : 'text-[var(--se-text-muted)]'
+                        }`}
+                      >
+                        {item.matchedAlias
+                          ? `${item.region} · also known as ${item.matchedAlias}`
+                          : item.region}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
 
+        <span
+          aria-hidden="true"
+          className={`hidden h-8 w-px md:block ${dividerClass}`}
+        />
+
+        {/* Check-in (1.2fr) + Check-out (1.2fr) */}
         <DateRangePicker
           startDate={startDate}
           endDate={endDate}
           onChange={handleDateChange}
           variant="pill"
+          glass={isGlass}
+          requireEndAfterStart
+          openSignal={dateOpenSignal}
+          externalCloseSignal={dateCloseSignal}
+          onActiveChange={handleDateActiveChange}
           idPrefix={`search-dates-${variant}`}
         />
 
-        <div className="rounded-2xl px-3 py-1.5 transition focus-within:bg-[var(--se-surface-soft)]/70 focus-within:ring-2 focus-within:ring-[var(--se-brand)]/30 lg:px-4">
-          <label
-            htmlFor={`search-rooms-${variant}`}
-            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--se-text-muted)]"
-          >
-            <BedDouble
-              className="h-3.5 w-3.5 text-[var(--se-brand)]"
-              aria-hidden="true"
-            />
-            Rooms
-          </label>
-          <input
-            id={`search-rooms-${variant}`}
-            type="number"
-            min={1}
-            step={1}
-            value={roomCount}
-            onChange={(event) => {
-              setRoomCount(event.target.value);
-              if (error) setError(null);
-            }}
-            className="tabular-nums mt-1 block w-full rounded-lg bg-transparent py-0.5 text-sm font-medium text-[var(--se-text)] focus:outline-none"
-          />
+        <span
+          aria-hidden="true"
+          className={`hidden h-8 w-px md:block ${dividerClass}`}
+        />
+
+        {/* Rooms Section (1.3fr) */}
+        <div
+          ref={roomsSectionRef}
+          onClick={() => {
+            setDateCloseSignal((c) => c + 1);
+            setSuggestionsOpen(false);
+            setActiveSection('rooms');
+          }}
+          className={`flex h-full min-h-[56px] cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 py-2 transition md:min-h-0 md:rounded-full md:px-2.5 lg:px-4 ${
+            isGlass
+              ? 'border border-white/15 bg-white/[0.04] md:border-0 md:bg-transparent'
+              : ''
+          } ${roomsSectionState}`}
+        >
+          <div className="text-left">
+            <span className={`flex items-center gap-1.5 ${labelClass}`}>
+              <BedDouble className={iconClass} aria-hidden="true" />
+              Rooms
+            </span>
+            <span aria-live="polite" className={`tabular-nums mt-1 block ${valueClass}`}>
+              {roomCount}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1 lg:gap-1.5">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                stepRooms(-1);
+              }}
+              disabled={roomCount <= 1}
+              aria-label="Decrease rooms"
+              className={`btn-press flex h-11 w-11 items-center justify-center rounded-full border transition disabled:cursor-not-allowed md:h-8 md:w-8 lg:h-9 lg:w-9 ${stepperBtnClass}`}
+            >
+              <Minus className="h-4 w-4 md:h-3.5 md:w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                stepRooms(1);
+              }}
+              aria-label="Increase rooms"
+              className={`btn-press flex h-11 w-11 items-center justify-center rounded-full border transition md:h-8 md:w-8 lg:h-9 lg:w-9 ${stepperBtnClass}`}
+            >
+              <Plus className="h-4 w-4 md:h-3.5 md:w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        <Button
+        {/* Search Button inside bar on right (56px tall) */}
+        <button
           type="submit"
-          size="lg"
-          className={isCompact ? 'h-11 px-5' : 'h-12 w-full px-7 lg:w-auto'}
+          disabled={busy}
+          aria-busy={busy}
+          className="btn-press flex h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--se-brand-cta)] px-6 text-[15px] font-semibold text-white hover:bg-[var(--se-brand-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--se-brand)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-85 md:ml-1 md:h-[56px] md:w-auto md:rounded-full md:px-5 lg:px-7 lg:text-[16px]"
         >
-          <Search className="h-4 w-4" aria-hidden="true" />
-          <span>{submitLabel}</span>
-        </Button>
+          {busy ? (
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Search className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
+          )}
+          <span>{busy ? 'Searching...' : submitLabel}</span>
+        </button>
       </div>
 
-      {error && (
+      {error && !cityError && (
         <div className="mt-3">
           <Alert variant="error">{error}</Alert>
         </div>

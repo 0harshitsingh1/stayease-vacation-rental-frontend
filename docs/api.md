@@ -97,7 +97,18 @@ All backend responses follow this wrapper (`src/types/api.ts`):
 
 ---
 
-### 3. Refresh Access Token
+### 3. Log Out
+
+- **Method & Path**: `POST /api/v1/auth/logout` (client path: `/auth/logout`)
+- **Service function**: `logoutUser()` in `src/api/auth.ts`
+- **Auth header**: Never sent (stripped automatically for all `/auth/*` endpoints)
+- **Request body**: **None**
+- **Success response**: HTTP `204 No Content`
+- **Frontend behavior**: Called by `AuthContext.logout()`. Clears the in-memory access token, user, and roles only after the request succeeds, then navigates to `/`. On failure, shows an error toast/alert and leaves local session state intact.
+
+---
+
+### 4. Refresh Access Token
 
 - **Method & Path**: `POST /api/v1/auth/refresh` (client path: `/auth/refresh`)
 - **Service function**: `refreshAccessToken()` in `src/api/client.ts` (re-exported from `src/api/auth.ts`)
@@ -120,7 +131,7 @@ All backend responses follow this wrapper (`src/types/api.ts`):
 
 ---
 
-### 4. Get User Profile
+### 5. Get User Profile
 
 - **Method & Path**: `GET /api/v1/users/profile` (client path: `/users/profile`)
 - **Service function**: `getUserProfile()` in `src/api/users.ts`
@@ -139,6 +150,27 @@ All backend responses follow this wrapper (`src/types/api.ts`):
 
 - **Note on roles**: This endpoint does not return the user's role. The frontend decodes the `"roles"` claim from the in-memory JWT access token (formatted by the backend as a string like `"[HOTEL_MANAGER]"` or `"[GUEST]"`).
 - **401 handling**: Triggers a single `POST /auth/refresh` and retries `GET /users/profile` once.
+
+---
+
+### 6. Update User Profile
+
+- **Method & Path**: `PATCH /api/v1/users/profile` (client path: `/users/profile`)
+- **Service function**: `updateUserProfile(payload)` in `src/api/users.ts`
+- **Auth header**: `Authorization: Bearer <accessToken>`
+- **Request body** (`UpdateProfileRequest`):
+
+```json
+{
+  "name": "Aarav Sharma",
+  "dateOfBirth": "1998-05-14",
+  "gender": "MALE"
+}
+```
+
+- **Validation rules**: `name` non-empty, `dateOfBirth` valid `yyyy-MM-dd` and not in the future, `gender` one of `"MALE" | "FEMALE" | "OTHER"`. Empty values are never sent. `email` is read-only.
+- **Success response**: HTTP `204 No Content`.
+- **Frontend behavior**: Reloads the profile via `GET /users/profile` after saving so `AuthContext` and the `Navbar` display name update immediately.
 
 ---
 
@@ -380,7 +412,75 @@ All backend responses follow this wrapper (`src/types/api.ts`):
 
 ---
 
+### 13. Hotel Manager — Hotels CRUD
+
+- **Endpoints**:
+  - `GET /api/v1/admin/hotels` — list the authenticated manager's hotels (`Hotel[]`)
+  - `POST /api/v1/admin/hotels` — create a hotel (created active automatically; returns `Hotel`)
+  - `GET /api/v1/admin/hotels/{hotelId}` — fetch a single hotel (`Hotel`)
+  - `PUT /api/v1/admin/hotels/{hotelId}` — replace a hotel record (**send the complete object**, including unchanged values and `active`)
+  - `DELETE /api/v1/admin/hotels/{hotelId}` — delete a hotel (`204 No Content`)
+- **Service functions** (`src/api/adminHotels.ts`): `getManagerHotels`, `createManagerHotel`, `getManagerHotelById`, `updateManagerHotel`, `deleteManagerHotel`.
+- **Auth header**: `Authorization: Bearer <accessToken>` (requires JWT `roles` claim containing `HOTEL_MANAGER`).
+- **Request body** (`POST` / `PUT`, `HotelMutationPayload`):
+
+```json
+{
+  "name": "Coastal Breeze Resort",
+  "city": "Goa",
+  "photos": ["https://example.com/hotel.jpg"],
+  "amenities": ["WiFi", "Pool"],
+  "contactInfo": {
+    "address": "123 Beach Road",
+    "phoneNumber": "+91-9876543210",
+    "email": "stay@coastal.example",
+    "location": "15.2993, 74.1240"
+  },
+  "active": true
+}
+```
+
+---
+
+### 14. Hotel Manager — Rooms CRUD
+
+- **Endpoints**:
+  - `GET /api/v1/admin/hotels/{hotelId}/rooms` — list rooms for a hotel (`Room[]`)
+  - `POST /api/v1/admin/hotels/{hotelId}/rooms` — create a room (receives availability automatically; returns `Room`)
+  - `PUT /api/v1/admin/hotels/{hotelId}/rooms/{roomId}` — replace a room record (**send the complete object** from the room list; there is no single-room `GET` endpoint)
+  - `DELETE /api/v1/admin/hotels/{hotelId}/rooms/{roomId}` — delete a room (`204 No Content`)
+- **Service functions** (`src/api/adminHotels.ts`): `getManagerHotelRooms`, `createManagerRoom`, `updateManagerRoom`, `deleteManagerRoom`.
+- **Auth header**: `Authorization: Bearer <accessToken>` (requires JWT `roles` claim containing `HOTEL_MANAGER`).
+- **Request body** (`POST` / `PUT`, `RoomMutationPayload`):
+
+```json
+{
+  "type": "Deluxe King Suite",
+  "basePrice": 4500,
+  "photos": ["https://example.com/room.jpg"],
+  "amenities": ["AC", "Breakfast"],
+  "totalCount": 5,
+  "capacity": 2
+}
+```
+
+---
+
+### 15. Hotel Manager — Bookings, Reports & Room Availability
+
+- **Get hotel bookings**: `GET /api/v1/admin/hotels/{hotelId}/bookings` (`getManagerHotelBookings`)
+  - Returns `Booking[]`: `[{ id, roomsCount, checkInDate, checkOutDate, createdAt, bookingStatus, guests, amount }]`.
+- **Get hotel report**: `GET /api/v1/admin/hotels/{hotelId}/reports?startDate=yyyy-MM-dd&endDate=yyyy-MM-dd` (`getManagerHotelReport`)
+  - Returns `HotelReport`: `{ bookingCount, totalCount, avgRevenue }` where **`totalCount` is total revenue** in INR. Date parameters filter by **booking creation date**.
+- **Get room inventory**: `GET /api/v1/admin/inventory/rooms/{roomId}` (`getRoomInventory`)
+  - Returns `RoomInventoryItem[]`: `[{ id, date, bookedCount, reservedCount, totalCount, surgeFactor, price, closed }]`.
+- **Update room inventory**: `PATCH /api/v1/admin/inventory/rooms/{roomId}` (`updateRoomInventory`)
+  - Body (`UpdateRoomInventoryRequest`): `{ startDate, endDate, surgeFactor, closed }` — **always send all four fields**. Returns `204 No Content`.
+
+---
+
 ## Known Backend Limitations
 
-- **No logout endpoint**: Logging out in the frontend only clears the in-memory access token and React state (`AuthContext.logout`). The HttpOnly `refreshToken` cookie remains in the browser until it expires, so reloading the page may restore the session via `POST /auth/refresh`.
 - **Guest field spelling**: `POST /bookings/{id}/addGuests` expects `"gander"` instead of `"gender"`.
+- **No single-room GET endpoint**: Editing a room uses the data already loaded from `GET /admin/hotels/{hotelId}/rooms`.
+- **Room edit availability note**: Updating `basePrice` or `totalCount` via `PUT` may not automatically update existing availability rows.

@@ -47,6 +47,12 @@ export function extractRolesFromToken(token: string): string[] {
     .filter((role) => role.length > 0);
 }
 
+export function hasHotelManagerRole(roles: string[]): boolean {
+  return roles.some(
+    (role) => role.replace(/^ROLE_/, '').toUpperCase() === 'HOTEL_MANAGER',
+  );
+}
+
 export function formatRoleLabel(role: string): string {
   const normalized = role.replace(/^ROLE_/, '').toUpperCase();
   if (normalized === 'HOTEL_MANAGER') {

@@ -6,7 +6,7 @@ export function Skeleton({ className = '' }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`se-skeleton ${className}`}
+      className={`se-skeleton rounded-xl ${className}`}
     />
   );
 }

@@ -1,9 +1,59 @@
 import type { HotelSearchRequest } from '../types/hotel';
+import { normalizeCityName } from './citySearch';
 
 export const DEFAULT_PAGE_SIZE = 9;
 export const DEFAULT_ROOM_COUNT = 1;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/**
+ * Formats "yyyy-MM-dd" as "Wed, 30 Dec" (never raw ISO strings in UI).
+ */
+export function formatDisplayDate(
+  dateStr: string,
+  options?: { includeYear?: boolean },
+): string {
+  if (!isValidDateString(dateStr)) {
+    return dateStr;
+  }
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  const base = `${WEEKDAYS_SHORT[date.getDay()]}, ${day} ${MONTHS_SHORT[date.getMonth()]}`;
+  return options?.includeYear ? `${base} ${year}` : base;
+}
+
+/**
+ * Compact date range summary for sticky bars: "30-31 Dec" or "30 Dec - 2 Jan".
+ */
+export function formatCompactDateRange(
+  startDate: string,
+  endDate: string,
+): string {
+  if (!isValidDateString(startDate) || !isValidDateString(endDate)) {
+    return `${startDate} - ${endDate}`;
+  }
+  const [y1, m1, d1] = startDate.split('-').map(Number);
+  const [y2, m2, d2] = endDate.split('-').map(Number);
+  if (y1 === y2 && m1 === m2) {
+    return `${d1}-${d2} ${MONTHS_SHORT[m1 - 1]}`;
+  }
+  return `${d1} ${MONTHS_SHORT[m1 - 1]} - ${d2} ${MONTHS_SHORT[m2 - 1]}`;
+}
 
 const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -98,7 +148,7 @@ export function buildSearchQueryParams(
   params: HotelSearchRequest,
 ): URLSearchParams {
   const searchParams = new URLSearchParams();
-  searchParams.set('city', params.city.trim());
+  searchParams.set('city', normalizeCityName(params.city));
   searchParams.set('startDate', params.startDate);
   searchParams.set('endDate', params.endDate);
   searchParams.set('roomCount', String(params.roomCount));
@@ -149,7 +199,7 @@ export function parseSearchQueryParams(searchParams: URLSearchParams): {
 
   return {
     params: {
-      city: rawCity.trim(),
+      city: normalizeCityName(rawCity),
       startDate: rawStartDate,
       endDate: rawEndDate,
       roomCount,
