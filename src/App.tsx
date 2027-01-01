@@ -2,15 +2,15 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
-import { BackToTopButton } from './components/BackToTopButton';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { Footer } from './components/Footer';
-import { ManagerRoute } from './components/ManagerRoute';
-import { MobileBottomNav } from './components/MobileBottomNav';
-import { Navbar } from './components/Navbar';
-import { PageTransition } from './components/PageTransition';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { ToastViewport } from './components/ToastViewport';
+import { BackToTopButton } from './components/common/BackToTopButton';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { Footer } from './components/layout/Footer';
+import { ManagerRoute } from './components/layout/ManagerRoute';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
+import { Navbar } from './components/layout/Navbar';
+import { PageTransition } from './components/layout/PageTransition';
+import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import { ToastViewport } from './components/common/ToastViewport';
 import { AuthProvider } from './context/AuthContext';
 import { SmoothScrollProvider } from './context/SmoothScrollContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -18,6 +18,16 @@ import { ToastProvider } from './context/ToastContext';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
+);
+const DestinationsPage = lazy(() =>
+  import('./pages/DestinationsPage').then((m) => ({
+    default: m.DestinationsPage,
+  })),
+);
+const StateShowcasePage = lazy(() =>
+  import('./pages/StateShowcasePage').then((m) => ({
+    default: m.StateShowcasePage,
+  })),
 );
 const SearchResultsPage = lazy(() =>
   import('./pages/SearchResultsPage').then((m) => ({
@@ -110,6 +120,11 @@ function AppLayout() {
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/destinations" element={<DestinationsPage />} />
+              <Route
+                path="/destinations/:slug"
+                element={<StateShowcasePage />}
+              />
               <Route
                 path="/hotels/search"
                 element={<SearchResultsPage />}

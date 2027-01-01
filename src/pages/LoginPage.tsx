@@ -1,13 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
-import { Alert } from '../components/Alert';
-import { AuthMediaPanel } from '../components/AuthMediaPanel';
-import { BrandLogo } from '../components/BrandLogo';
-import { Button } from '../components/Button';
-import { useAuth } from '../context/useAuth';
-import { useTheme } from '../context/useTheme';
-import { useToast } from '../context/useToast';
+import { Alert } from '../components/common/Alert';
+import { AuthMediaPanel } from '../components/auth/AuthMediaPanel';
+import { BrandLogo } from '../components/common/BrandLogo';
+import { Button } from '../components/common/Button';
+import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
+import { useToast } from '../hooks/useToast';
 import { ApiRequestError } from '../types/api';
 
 interface LocationState {

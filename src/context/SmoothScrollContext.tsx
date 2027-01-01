@@ -11,7 +11,7 @@ import {
   SmoothScrollContext,
   type ScrollToOptions,
   type SmoothScrollContextValue,
-} from './useSmoothScroll';
+} from '../hooks/useSmoothScroll';
 
 const DEFAULT_HEADER_OFFSET = -80;
 

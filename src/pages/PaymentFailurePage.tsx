@@ -1,20 +1,20 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Clock, CreditCard, Loader2 } from 'lucide-react';
-import { initiateBookingPayment } from '../api/bookings';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { useToast } from '../context/useToast';
+import { initiateBookingPayment } from '../services/bookings';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
+import { useToast } from '../hooks/useToast';
 import {
   clearPendingBooking,
   getPendingBookingId,
   getPendingBookingSnapshot,
   savePendingBookingId,
-} from '../lib/bookingStorage';
-import { useBookingCountdown } from '../lib/bookingTimer';
-import { formatInr } from '../lib/hotelSearch';
+} from '../utils/bookingStorage';
+import { useBookingCountdown } from '../utils/bookingTimer';
+import { formatInr } from '../utils/hotelSearch';
 import { ApiRequestError } from '../types/api';
 
 export function PaymentFailurePage() {

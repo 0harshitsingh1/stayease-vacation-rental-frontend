@@ -25,28 +25,28 @@ import {
   getManagerHotelRooms,
   updateManagerHotel,
   updateManagerRoom,
-} from '../api/adminHotels';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
-import { HotelFormModal } from '../components/HotelFormModal';
-import { ImageWithFallback } from '../components/ImageWithFallback';
-import { ManagerAvailabilityTab } from '../components/ManagerAvailabilityTab';
-import { ManagerBookingsTab } from '../components/ManagerBookingsTab';
-import { ManagerReportsTab } from '../components/ManagerReportsTab';
-import { RoomFormModal } from '../components/RoomFormModal';
-import { Skeleton } from '../components/Skeleton';
-import { useToast } from '../context/useToast';
-import { getAmenityIcon } from '../lib/amenityIcons';
-import { formatInr } from '../lib/hotelSearch';
+} from '../services/adminHotels';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
+import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
+import { HotelFormModal } from '../components/manager/HotelFormModal';
+import { ImageWithFallback } from '../components/common/ImageWithFallback';
+import { ManagerAvailabilityTab } from '../components/manager/ManagerAvailabilityTab';
+import { ManagerBookingsTab } from '../components/manager/ManagerBookingsTab';
+import { ManagerReportsTab } from '../components/manager/ManagerReportsTab';
+import { RoomFormModal } from '../components/manager/RoomFormModal';
+import { Skeleton } from '../components/common/Skeleton';
+import { useToast } from '../hooks/useToast';
+import { getAmenityIcon } from '../utils/amenityIcons';
+import { formatInr } from '../utils/hotelSearch';
 import {
   getHotelSampleGallery,
   getHotelSampleKey,
   getMatchedRoomFallback,
   getRoomSampleKey,
-} from '../lib/sampleImages';
+} from '../utils/sampleImages';
 import { ApiRequestError } from '../types/api';
 import type {
   Hotel,
@@ -62,15 +62,15 @@ function ManagerDetailsSkeleton() {
       aria-busy="true"
       aria-label="Loading hotel and rooms"
     >
-      <div className="space-y-3">
-        <Skeleton className="h-10 w-1/2" />
-        <Skeleton className="h-4 w-1/3" />
+      <Skeleton className="aspect-[16/7] w-full rounded-3xl" />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Skeleton className="h-44 w-full rounded-3xl" />
+        <Skeleton className="h-44 w-full rounded-3xl" />
       </div>
-      <Skeleton className="aspect-[16/7] w-full rounded-2xl" />
-      <Skeleton className="h-44 w-full rounded-2xl" />
       <div className="space-y-4">
-        <Skeleton className="h-44 w-full rounded-2xl" />
-        <Skeleton className="h-44 w-full rounded-2xl" />
+        <Skeleton className="h-12 w-full max-w-lg rounded-full" />
+        <Skeleton className="h-44 w-full rounded-3xl" />
+        <Skeleton className="h-44 w-full rounded-3xl" />
       </div>
     </div>
   );
@@ -311,35 +311,152 @@ export function ManagerHotelDetailsPage() {
     .filter((a): a is string => Boolean(a));
   const contactInfo = hotel?.contactInfo ?? null;
   const contactItems = [
-    { label: 'Address', value: contactInfo?.address?.trim() || null, icon: MapPin },
-    { label: 'Phone', value: contactInfo?.phoneNumber?.trim() || null, icon: Phone },
-    { label: 'Email', value: contactInfo?.email?.trim() || null, icon: Mail },
-    { label: 'Location', value: contactInfo?.location?.trim() || null, icon: LocateFixed },
+    {
+      label: 'Address',
+      value: contactInfo?.address?.trim() || null,
+      icon: MapPin,
+      iconClass: 'bg-rose-50 text-[#e11d74] dark:bg-rose-950/50 dark:text-[#ff9eb0]',
+    },
+    {
+      label: 'Phone',
+      value: contactInfo?.phoneNumber?.trim() || null,
+      icon: Phone,
+      iconClass: 'bg-violet-50 text-[#7c3aed] dark:bg-violet-950/50 dark:text-[#c4b5fd]',
+    },
+    {
+      label: 'Email',
+      value: contactInfo?.email?.trim() || null,
+      icon: Mail,
+      iconClass: 'bg-cyan-50 text-[#0891b2] dark:bg-cyan-950/50 dark:text-[#67e8f9]',
+    },
+    {
+      label: 'Location',
+      value: contactInfo?.location?.trim() || null,
+      icon: LocateFixed,
+      iconClass: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300',
+    },
   ];
+
+  const managementTabs = [
+    { id: 'rooms', label: 'Rooms', icon: BedDouble, count: rooms.length },
+    { id: 'bookings', label: 'Bookings', icon: CalendarCheck2 },
+    { id: 'reports', label: 'Reports', icon: BarChart3 },
+    { id: 'availability', label: 'Availability', icon: CalendarDays },
+  ] as const;
 
   return (
     <div className="min-h-[calc(100vh-72px)] bg-[var(--se-bg)]">
-      <main className="se-container page-enter py-8 sm:py-10">
-        <div className="mb-6">
+      {/* Atmospheric Hero Header Band matching Explore, Destinations & My Bookings */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#121629] via-[#1b1834] to-[#0f172a] pb-12 pt-8 text-white sm:pb-14 sm:pt-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ff4d6d]/22 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#7c3aed]/24 blur-3xl"
+        />
+
+        <div className="se-container relative z-10 mx-auto max-w-[1200px]">
           <Link
             to="/manager"
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-sm font-semibold text-[var(--se-text)] shadow-[var(--se-shadow-sm)] hover:bg-[var(--se-surface-soft)]"
+            className="font-modern btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-md transition hover:bg-white/20 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to your hotels
           </Link>
-        </div>
 
+          {!isLoading && !error && hotel ? (
+            <header className="mt-6 flex flex-wrap items-end justify-between gap-5">
+              <div className="min-w-0 max-w-3xl">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Badge variant={hotel.active ? 'success' : 'neutral'}>
+                    {hotel.active ? 'Active' : 'Inactive'}
+                  </Badge>
+                  <span className="font-modern tabular-nums rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white/85">
+                    Hotel #{hotel.id}
+                  </span>
+                </div>
+                <h1 className="font-modern mt-3 text-[clamp(1.85rem,3.8vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+                  {hotel.name}
+                </h1>
+                <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-white/80">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <MapPin
+                      className="h-4 w-4 text-[#ff9eb0]"
+                      aria-hidden="true"
+                    />
+                    {hotel.city}
+                  </span>
+                  {contactInfo?.address?.trim() && (
+                    <>
+                      <span aria-hidden="true" className="text-white/40">
+                        ·
+                      </span>
+                      <span className="wrap-anywhere">
+                        {contactInfo.address.trim()}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHotelFormError(null);
+                    setIsEditingHotel(true);
+                  }}
+                  className="font-modern btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/22 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  Edit hotel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteHotelError(null);
+                    setConfirmDeleteHotel(true);
+                  }}
+                  className="font-modern btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-red-400/35 bg-red-500/20 px-5 text-sm font-semibold text-red-100 backdrop-blur-md transition hover:bg-red-500/30"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  Delete
+                </button>
+              </div>
+            </header>
+          ) : (
+            <div className="mt-6">
+              <h1 className="font-modern text-[clamp(1.8rem,3.5vw,2.6rem)] font-bold tracking-[-0.03em] text-white">
+                Property{' '}
+                <span
+                  className="inline-block bg-gradient-to-r from-[#ff9eb0] via-[#ffd0a6] to-[#c4b5fd] bg-clip-text pr-1.5 font-normal italic text-transparent"
+                  style={{
+                    fontFamily: 'var(--font-serif-italic)',
+                    fontSize: '1.16em',
+                  }}
+                >
+                  workspace
+                </span>
+              </h1>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <main className="se-container page-enter relative z-10 mx-auto -mt-7 max-w-[1200px] pb-12 sm:pb-14">
         {isLoading && <ManagerDetailsSkeleton />}
 
         {!isLoading && error && (
-          <Card padding="lg" className="space-y-4">
+          <Card padding="lg" className="space-y-4 rounded-3xl shadow-lg">
             <Alert variant="error">{error}</Alert>
             {isValidHotelId && (
               <div>
                 <Button
                   type="button"
                   variant="secondary"
+                  className="rounded-full"
                   onClick={() => void loadData()}
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -351,69 +468,10 @@ export function ManagerHotelDetailsPage() {
         )}
 
         {!isLoading && !error && hotel && (
-          <div className="space-y-10">
-            {/* Header + Edit / Delete Hotel */}
-            <header className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <Badge variant={hotel.active ? 'success' : 'neutral'}>
-                    {hotel.active ? 'Active' : 'Inactive'}
-                  </Badge>
-                  <span className="tabular-nums text-xs font-medium text-[var(--se-text-muted)]">
-                    Hotel #{hotel.id}
-                  </span>
-                </div>
-                <h1 className="font-display mt-2.5 text-3xl font-extrabold text-[var(--se-text)] sm:text-4xl">
-                  {hotel.name}
-                </h1>
-                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--se-text-muted)]">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--se-text)]">
-                    <MapPin
-                      className="h-4 w-4 text-[var(--se-brand)]"
-                      aria-hidden="true"
-                    />
-                    {hotel.city}
-                  </span>
-                  {contactInfo?.address?.trim() && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="wrap-anywhere">
-                        {contactInfo.address.trim()}
-                      </span>
-                    </>
-                  )}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setHotelFormError(null);
-                    setIsEditingHotel(true);
-                  }}
-                >
-                  <Pencil className="h-4 w-4" aria-hidden="true" />
-                  Edit hotel
-                </Button>
-                <Button
-                  type="button"
-                  variant="danger"
-                  onClick={() => {
-                    setDeleteHotelError(null);
-                    setConfirmDeleteHotel(true);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  Delete
-                </Button>
-              </div>
-            </header>
-
+          <div className="space-y-8">
             {/* Gallery Preview */}
             <section className="space-y-3" aria-label="Hotel photos">
-              <div className="overflow-hidden rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] shadow-[var(--se-shadow-card)]">
+              <div className="overflow-hidden rounded-3xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] shadow-[var(--se-shadow-card)]">
                 <div className="aspect-[16/9] w-full sm:aspect-[16/7]">
                   <ImageWithFallback
                     src={
@@ -438,9 +496,9 @@ export function ManagerHotelDetailsPage() {
                       onClick={() => setActivePhotoIndex(idx)}
                       aria-label={`View photo ${idx + 1}`}
                       aria-pressed={idx === safePhotoIdx}
-                      className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                      className={`h-16 w-24 shrink-0 overflow-hidden rounded-2xl border-2 transition ${
                         idx === safePhotoIdx
-                          ? 'border-[var(--se-brand)]'
+                          ? 'border-[#ff4d6d] ring-2 ring-[#ff4d6d]/25'
                           : 'border-[var(--se-border)] opacity-75 hover:opacity-100'
                       }`}
                     >
@@ -460,8 +518,8 @@ export function ManagerHotelDetailsPage() {
 
             {/* Amenities & Contact Info */}
             <div className="grid gap-6 lg:grid-cols-2">
-              <Card padding="lg">
-                <h2 className="font-display text-xl font-bold text-[var(--se-text)]">
+              <Card padding="lg" className="rounded-3xl">
+                <h2 className="font-modern text-xl font-bold tracking-[-0.02em] text-[var(--se-text)]">
                   Amenities
                 </h2>
                 {amenities.length > 0 ? (
@@ -471,10 +529,10 @@ export function ManagerHotelDetailsPage() {
                       return (
                         <li
                           key={amenity}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--se-surface-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--se-text)]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--se-text)]"
                         >
                           <Icon
-                            className="h-3.5 w-3.5 text-[var(--se-brand)]"
+                            className="h-3.5 w-3.5 text-[#e11d74] dark:text-[#ff9eb0]"
                             aria-hidden="true"
                           />
                           {amenity}
@@ -489,22 +547,23 @@ export function ManagerHotelDetailsPage() {
                 )}
               </Card>
 
-              <Card padding="lg">
-                <h2 className="font-display text-xl font-bold text-[var(--se-text)]">
+              <Card padding="lg" className="rounded-3xl">
+                <h2 className="font-modern text-xl font-bold tracking-[-0.02em] text-[var(--se-text)]">
                   Contact details
                 </h2>
                 <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {contactItems.map(({ label, value, icon: Icon }) => (
+                  {contactItems.map(({ label, value, icon: Icon, iconClass }) => (
                     <div
                       key={label}
-                      className="flex items-start gap-2.5 rounded-xl bg-[var(--se-surface-soft)] p-3"
+                      className="flex items-start gap-3 rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] p-3.5"
                     >
-                      <Icon
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--se-brand)]"
-                        aria-hidden="true"
-                      />
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${iconClass}`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
                       <div className="min-w-0">
-                        <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--se-text-muted)]">
+                        <dt className="font-modern text-[11px] font-bold uppercase tracking-wider text-[var(--se-text-muted)]">
                           {label}
                         </dt>
                         <dd className="wrap-anywhere mt-0.5 text-sm font-medium text-[var(--se-text)]">
@@ -522,57 +581,52 @@ export function ManagerHotelDetailsPage() {
             </div>
 
             {/* Management Tabs: Rooms, Bookings, Reports, Availability */}
-            <div
-              role="tablist"
-              aria-label="Hotel management sections"
-              className="no-scrollbar flex gap-2 overflow-x-auto border-b border-[var(--se-border)] pb-3"
-            >
-              {(
-                [
-                  { id: 'rooms', label: 'Rooms', icon: BedDouble, count: rooms.length },
-                  { id: 'bookings', label: 'Bookings', icon: CalendarCheck2 },
-                  { id: 'reports', label: 'Reports', icon: BarChart3 },
-                  { id: 'availability', label: 'Availability', icon: CalendarDays },
-                ] as const
-              ).map(({ id, label, icon: Icon, ...rest }) => {
-                const isSelected = activeTab === id;
-                const count = 'count' in rest ? rest.count : undefined;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveTab(id)}
-                    className={`btn-press inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                      isSelected
-                        ? 'bg-[var(--se-brand-cta)] text-white shadow-sm'
-                        : 'border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span>{label}</span>
-                    {count !== undefined && (
-                      <span
-                        className={`tabular-nums rounded-full px-2 py-0.5 text-xs font-bold ${
-                          isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[var(--se-surface-soft)] text-[var(--se-text-muted)]'
-                        }`}
-                      >
-                        {count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <div className="border-t border-[var(--se-border)] pt-6">
+              <div
+                role="tablist"
+                aria-label="Hotel management sections"
+                className="no-scrollbar inline-flex max-w-full gap-1.5 overflow-x-auto rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] p-1.5"
+              >
+                {managementTabs.map(({ id, label, icon: Icon, ...rest }) => {
+                  const isSelected = activeTab === id;
+                  const count = 'count' in rest ? rest.count : undefined;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setActiveTab(id)}
+                      className={`font-modern btn-press inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-[#ff4d6d] to-[#7c3aed] text-white shadow-md'
+                          : 'text-[var(--se-text)] hover:bg-[var(--se-surface)] hover:text-[var(--se-brand-text)]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{label}</span>
+                      {count !== undefined && (
+                        <span
+                          className={`tabular-nums rounded-full px-2 py-0.5 text-xs font-bold ${
+                            isSelected
+                              ? 'bg-white/22 text-white'
+                              : 'bg-[var(--se-surface)] text-[var(--se-text-muted)]'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {activeTab === 'rooms' && (
               <div role="tabpanel" className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-[var(--se-text)] sm:text-3xl">
+                    <h2 className="font-modern text-2xl font-bold tracking-[-0.02em] text-[var(--se-text)] sm:text-3xl">
                       Rooms
                     </h2>
                     <p className="mt-1 text-sm text-[var(--se-text-muted)]">
@@ -582,171 +636,163 @@ export function ManagerHotelDetailsPage() {
                     </p>
                   </div>
 
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={() => {
-                    setEditingRoom(null);
-                    setRoomFormError(null);
-                    setRoomFormMode('create');
-                  }}
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Add room
-                </Button>
-              </div>
-
-              {rooms.length === 0 ? (
-                <Card
-                  padding="lg"
-                  className="flex flex-col items-center border-dashed py-14 text-center"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--se-brand-soft)] text-[var(--se-brand-text)]">
-                    <BedDouble className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <h3 className="font-display mt-3 text-xl font-bold text-[var(--se-text)]">
-                    No rooms added yet
-                  </h3>
-                  <p className="mt-1.5 max-w-md text-sm text-[var(--se-text-muted)]">
-                    Add a room type to make this hotel bookable. New rooms get
-                    availability automatically.
-                  </p>
-                  <Button
+                  <button
                     type="button"
-                    variant="primary"
-                    className="mt-5"
                     onClick={() => {
                       setEditingRoom(null);
                       setRoomFormError(null);
                       setRoomFormMode('create');
                     }}
+                    className="se-explore-search-btn font-modern btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-md"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    Add first room
-                  </Button>
-                </Card>
-              ) : (
-                <div className="space-y-4">
-                  {rooms.map((room, index) => {
-                    const roomPhoto =
-                      room.photos?.find((p) => Boolean(p?.trim())) ?? null;
-                    const roomAmenities = (room.amenities ?? [])
-                      .map((a) => a?.trim())
-                      .filter((a): a is string => Boolean(a));
+                    Add room
+                  </button>
+                </div>
 
-                    return (
-                      <div
-                        key={room.id}
-                        className="stagger-item"
-                        style={{
-                          animationDelay: `${Math.min(index * 40, 200)}ms`,
-                        }}
-                      >
-                        <Card
-                          interactive
-                          padding="none"
-                          className="flex flex-col overflow-hidden sm:flex-row"
+                {rooms.length === 0 ? (
+                  <Card
+                    padding="lg"
+                    className="flex flex-col items-center rounded-3xl border-dashed py-14 text-center"
+                  >
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff4d6d]/15 via-[#f472b6]/15 to-[#7c3aed]/15 text-[#e11d74] dark:text-[#ff9eb0]">
+                      <BedDouble className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <h3 className="font-modern mt-3 text-xl font-bold text-[var(--se-text)]">
+                      No rooms added yet
+                    </h3>
+                    <p className="mt-1.5 max-w-md text-sm text-[var(--se-text-muted)]">
+                      Add a room type to make this hotel bookable. New rooms get
+                      availability automatically.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingRoom(null);
+                        setRoomFormError(null);
+                        setRoomFormMode('create');
+                      }}
+                      className="se-explore-search-btn font-modern btn-press mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-sm font-semibold text-white shadow-md"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Add first room
+                    </button>
+                  </Card>
+                ) : (
+                  <div className="space-y-4">
+                    {rooms.map((room, index) => {
+                      const roomPhoto =
+                        room.photos?.find((p) => Boolean(p?.trim())) ?? null;
+                      const roomAmenities = (room.amenities ?? [])
+                        .map((a) => a?.trim())
+                        .filter((a): a is string => Boolean(a));
+
+                      return (
+                        <div
+                          key={room.id}
+                          className="stagger-item"
+                          style={{
+                            animationDelay: `${Math.min(index * 40, 200)}ms`,
+                          }}
                         >
-                          <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[var(--se-surface-soft)] sm:aspect-auto sm:w-64">
-                            <ImageWithFallback
-                              src={roomPhoto}
-                              sampleKey={getRoomSampleKey(room.id)}
-                              fallbackSrc={getMatchedRoomFallback(room.id, room.type)}
-                              alt={room.type}
-                              className="se-card-img h-full w-full"
-                            />
-                          </div>
+                          <Card
+                            interactive
+                            padding="none"
+                            className="flex flex-col overflow-hidden rounded-3xl transition hover:border-[var(--se-brand)]/40 sm:flex-row"
+                          >
+                            <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[var(--se-surface-soft)] sm:aspect-auto sm:w-64">
+                              <ImageWithFallback
+                                src={roomPhoto}
+                                sampleKey={getRoomSampleKey(room.id)}
+                                fallbackSrc={getMatchedRoomFallback(room.id, room.type)}
+                                alt={room.type}
+                                className="se-card-img h-full w-full"
+                              />
+                            </div>
 
-                          <div className="flex flex-1 flex-col p-5 sm:p-6">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div>
-                                <h3 className="font-display text-xl font-bold text-[var(--se-text)]">
-                                  {room.type}
-                                </h3>
-                                <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-[var(--se-text-muted)]">
-                                  <span className="inline-flex items-center gap-1.5">
-                                    <Users
-                                      className="h-4 w-4 text-[var(--se-brand)]"
-                                      aria-hidden="true"
-                                    />
-                                    Up to {room.capacity}{' '}
-                                    {room.capacity === 1 ? 'guest' : 'guests'}
-                                  </span>
-                                  <span className="inline-flex items-center gap-1.5">
-                                    <DoorOpen
-                                      className="h-4 w-4 text-[var(--se-brand)]"
-                                      aria-hidden="true"
-                                    />
-                                    {room.totalCount}{' '}
-                                    {room.totalCount === 1 ? 'room' : 'rooms'}
-                                  </span>
+                            <div className="flex flex-1 flex-col p-5 sm:p-6">
+                              <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                  <h3 className="font-modern text-xl font-bold tracking-[-0.015em] text-[var(--se-text)]">
+                                    {room.type}
+                                  </h3>
+                                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-sm text-[var(--se-text-muted)]">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-[#0891b2] dark:bg-cyan-950/50 dark:text-[#67e8f9]">
+                                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                                      Up to {room.capacity}{' '}
+                                      {room.capacity === 1 ? 'guest' : 'guests'}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-[#7c3aed] dark:bg-violet-950/50 dark:text-[#c4b5fd]">
+                                      <DoorOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                                      {room.totalCount}{' '}
+                                      {room.totalCount === 1 ? 'room' : 'rooms'}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="text-left sm:text-right">
+                                  <p className="font-modern tabular-nums text-2xl font-bold tracking-[-0.02em] text-[var(--se-text)]">
+                                    {formatInr(room.basePrice)}
+                                  </p>
+                                  <p className="text-xs text-[var(--se-text-muted)]">
+                                    base price / night
+                                  </p>
                                 </div>
                               </div>
 
-                              <div className="text-left sm:text-right">
-                                <p className="font-display tabular-nums text-2xl font-bold text-[var(--se-text)]">
-                                  {formatInr(room.basePrice)}
-                                </p>
-                                <p className="text-xs text-[var(--se-text-muted)]">
-                                  base price / night
-                                </p>
+                              {roomAmenities.length > 0 && (
+                                <div className="mt-4 flex flex-wrap gap-1.5">
+                                  {roomAmenities.map((amenity) => {
+                                    const Icon = getAmenityIcon(amenity);
+                                    return (
+                                      <span
+                                        key={amenity}
+                                        className="inline-flex items-center gap-1 rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-2.5 py-1 text-xs font-medium text-[var(--se-text)]"
+                                      >
+                                        <Icon
+                                          className="h-3 w-3 text-[#e11d74] dark:text-[#ff9eb0]"
+                                          aria-hidden="true"
+                                        />
+                                        {amenity}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
+                              <div className="mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-[var(--se-border)] pt-4">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    // Edit directly using data from the room list (no GET single room).
+                                    setEditingRoom(room);
+                                    setRoomFormError(null);
+                                    setRoomFormMode('edit');
+                                  }}
+                                  className="font-modern btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-xs font-semibold text-[var(--se-text)] transition hover:border-[var(--se-brand)]/40 hover:bg-[var(--se-surface-soft)]"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Edit room
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDeleteRoomError(null);
+                                    setRoomToDelete(room);
+                                  }}
+                                  className="font-modern btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-red-200 bg-[var(--se-surface)] px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-800/70 dark:text-red-300 dark:hover:bg-red-950/50"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Delete
+                                </button>
                               </div>
                             </div>
-
-                            {roomAmenities.length > 0 && (
-                              <div className="mt-4 flex flex-wrap gap-1.5">
-                                {roomAmenities.map((amenity) => {
-                                  const Icon = getAmenityIcon(amenity);
-                                  return (
-                                    <span
-                                      key={amenity}
-                                      className="inline-flex items-center gap-1 rounded-full bg-[var(--se-surface-soft)] px-2.5 py-1 text-xs font-medium text-[var(--se-text)]"
-                                    >
-                                      <Icon
-                                        className="h-3 w-3 text-[var(--se-brand)]"
-                                        aria-hidden="true"
-                                      />
-                                      {amenity}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            )}
-
-                            <div className="mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-[var(--se-border)] pt-4">
-                              <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                onClick={() => {
-                                  // Edit directly using data from the room list (no GET single room).
-                                  setEditingRoom(room);
-                                  setRoomFormError(null);
-                                  setRoomFormMode('edit');
-                                }}
-                              >
-                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                                Edit room
-                              </Button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDeleteRoomError(null);
-                                  setRoomToDelete(room);
-                                }}
-                                className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-[var(--se-surface)] px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-800/70 dark:text-red-300 dark:hover:bg-red-950/50"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                Delete
-                              </button>
-                            </div>
-                          </div>
-                        </Card>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                          </Card>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 

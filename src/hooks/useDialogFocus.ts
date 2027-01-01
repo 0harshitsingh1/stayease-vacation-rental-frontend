@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useScrollLock } from '../context/useSmoothScroll';
+import { useScrollLock } from './useSmoothScroll';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',

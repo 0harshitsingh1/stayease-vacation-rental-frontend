@@ -2,6 +2,107 @@
 
 All notable changes to the StayEase frontend will be documented in this file.
 
+## [0.29.1] - 2026-12-31
+
+### Reverted
+
+- Reverted the Home page ([HomePage.tsx](src/pages/HomePage.tsx)) and Footer ([Footer.tsx](src/components/layout/Footer.tsx)) back to the previous 3D Hero (`Hero3DExperience`) layout and removed the 3 temporary `public/images/home-*.jpg` Pexels downloads. Updated [README.md](README.md) to match. Kept the cleaned/restructured `src/` folder layout and the removal of `docs/`.
+
+## [0.29.0] - 2026-12-31
+
+### Changed
+
+- **Home Page & Footer Redesign** ([HomePage.tsx](src/pages/HomePage.tsx), [Footer.tsx](src/components/layout/Footer.tsx)):
+  - Streamlined page order: full-bleed **Hero** with headline, one-line subtext, and main search bar → **Popular destinations** (5 cards: Bengaluru, Goa, Mumbai, Jaipur, Delhi — clicking fills the city and scrolls to pick dates) → **Why book with us** (3 focused cards) → **How it works** (connected Search → Book → Pay row) → **FAQ accordion** (price changes, 10-minute hold, cancellation, PDF bill download) → **Host your property on StayEase** banner → clean **Footer** with working links only.
+  - Removed technical wording (tokens, HttpOnly cookies, URL sync, pagination, server-calculated) and the old 6-card grid. Enforced `>= 16px` body text, descriptive `alt` text, lazy loading below the hero, and reduced-motion support.
+  - Added locally saved Pexels photos (`home-bengaluru.jpg`, `home-delhi.jpg`, `home-host.jpg`) and credited them in [docs/credits.md](docs/credits.md).
+- **Project Cleanup & Folder Restructure**:
+  - Removed unused `Section.tsx`, `useScrollReveal.ts`, 10 unused `public/images/` files (`4.95 MB`), unused npm package `gsap`, and `~195` lines of dead CSS/variables/`@keyframes` (plus duplicate `--se-glass-highlight`) in [index.css](src/index.css).
+  - Organized `src/` into `components/{auth,booking,common,explore,home,hotel,layout,manager,profile}`, `context/`, `data/`, `hooks/` (including `useAuth`, `useTheme`, `useToast`, `useSmoothScroll`), `pages/`, `services/` (from `src/api/`), `types/`, and `utils/` (from `src/lib/`). Updated all imports, [README.md](README.md), and removed the `docs/` folder after consolidating public-safe details into `README.md`.
+
+## [0.28.17] - 2026-12-31
+
+### Changed
+
+- Shortened the scroll-camera distance on **State Showcase** ([StateShowcasePage.tsx](src/pages/StateShowcasePage.tsx)) from `260vh` to `140vh` and brought the zoom, type-in-the-scene title, all 5 property callouts, and bottom action bar forward so a single gentle scroll reveals everything without scrolling through the whole page.
+
+## [0.28.16] - 2026-12-31
+
+### Changed
+
+- Restyled **Manager Hotels** ([ManagerHotelsPage.tsx](src/pages/ManagerHotelsPage.tsx)), **Manager Hotel Details** ([ManagerHotelDetailsPage.tsx](src/pages/ManagerHotelDetailsPage.tsx)), and the manager workspace tabs ([ManagerBookingsTab.tsx](src/components/ManagerBookingsTab.tsx), [ManagerReportsTab.tsx](src/components/ManagerReportsTab.tsx), [ManagerAvailabilityTab.tsx](src/components/ManagerAvailabilityTab.tsx)) to match the modern StayEase visual system: dark atmospheric hero headers with coral/violet radial glows, **Sora** typography + italic `Instrument Serif` gradient highlights, pill badges/buttons/tabs, coral→violet gradient CTAs, rose/violet/cyan/amber icon chips, real property/active counts, and `rounded-3xl` cards. All API calls, CRUD payloads, `active` preservation, room-list editing, 4-field inventory `PATCH`, and role guards remain unchanged.
+
+## [0.28.15] - 2026-12-31
+
+### Changed
+
+- Replaced destination card and showcase photos for **8 states/UTs** (`Odisha`, `Meghalaya`, `Tamil Nadu`, `Tripura`, `Uttarakhand`, `Jammu & Kashmir`, `Lakshadweep`, `Puducherry`) with the user's uploaded HD landscape photos converted to WebP in `public/images/states/`.
+
+## [0.28.14] - 2026-12-31
+
+### Changed
+
+- Replaced destination card and showcase images for **12 states/UTs** (`Haryana`, `Bihar`, `Uttar Pradesh`, `Karnataka`, `Andhra Pradesh`, `Arunachal Pradesh`, `Assam`, `Chandigarh`, `Chhattisgarh`, `Goa`, `Gujarat`, `Manipur`) with the user's uploaded HD photos converted to WebP in `public/images/states/`.
+- Added `isPortrait` support in [StateShowcasePage.tsx](src/pages/StateShowcasePage.tsx) and [indianStates.ts](src/data/indianStates.ts) so portrait photos (`Karnataka`, `Arunachal Pradesh`) render cleanly uncropped with a blurred ambient backdrop instead of getting sliced.
+
+## [0.28.13] - 2026-12-31
+
+### Changed
+
+- Restyled **Booking Checkout** ([BookingCheckoutPage.tsx](src/pages/BookingCheckoutPage.tsx)) and **My Bookings** ([MyBookingsPage.tsx](src/pages/MyBookingsPage.tsx)) to match the modern StayEase visual system: dark atmospheric hero headers with coral/violet radial glows, **Sora** typography + italic `Instrument Serif` gradient highlights, rounded pill badges/buttons, coral→violet gradient CTAs & tab slider, rose/violet/cyan icon accents, and crisp `rounded-3xl`/`rounded-2xl` card hierarchy. All API calls, `"gander"` field spelling, 10-minute timer, Stripe redirect, bill, and cancellation behavior remain unchanged.
+
+## [0.28.12] - 2026-12-31
+
+### Fixed
+
+- Upgraded all **22** Wikimedia-sourced state & UT landmark photos in `public/images/states/` to crisp **HD landscape WebPs (`1280px`–`1600px` wide, `1.33–1.78` ratio)**, fixing the cropped portrait Statue of Unity (`gujarat`), Charminar (`telangana`), Diu Fort (`dadra-daman-diu`), and Aizawl (`mizoram`) photos.
+- Updated [StateShowcasePage.tsx](src/pages/StateShowcasePage.tsx) to support **click-anywhere on the screen** (plus `Escape` and a compact `×` close button) to return to `/destinations`, tightened Stage 1 framing/spacing so long titles (`Arunachal Pradesh`, `Northeast`) never touch the card border, and reduced idle zoom scale to keep photos razor-sharp.
+
+## [0.28.11] - 2026-12-31
+
+### Added
+
+- Added the interactive **State Showcase** route `/destinations/:slug` ([StateShowcasePage.tsx](src/pages/StateShowcasePage.tsx)) linked from every card on `/destinations` ([DestinationsPage.tsx](src/pages/DestinationsPage.tsx)):
+  - Native CSS sticky **scroll-camera zoom** (`clip-path: inset()` → full bleed, radius `32px → 0`) with split outer words gliding away.
+  - Monumental hollow-outlined **type-in-the-scene** state name behind **6 curated highlight callout cards** connected by animated curved **dotted SVG arrows** (vertical dashed arrow timeline on mobile).
+  - Enriched all **28 states and 8 union territories** in [indianStates.ts](src/data/indianStates.ts) with tailored `accent` colors and `6` authentic highlights each.
+
+## [0.28.10] - 2026-12-31
+
+### Added
+
+- Added the **"type in the scene"** depth typography effect to the Home page 3D hero ([Hero3DScene.tsx](src/components/Hero3DScene.tsx) & [Hero3DExperience.tsx](src/components/Hero3DExperience.tsx)): monumental hollow-outlined + frosted-fill city names rendered directly inside the 3D scene (`z = -2.15`) so foreground cards glide physically in front of them while receding cards weave behind, with smooth cross-fades, photo-matched accent tinting, and opposite cursor parallax (plus matching mobile watermark fallback).
+
+## [0.28.9] - 2026-12-31
+
+### Changed
+
+- Added **per-slide adaptive font colors, italic *stay* gradients, tinted scrims, and arrow contrast** in [ExploreBannerSlider.tsx](src/components/ExploreBannerSlider.tsx) matched to each of the 10 photos' center-band brightness and hue (deep ink/berry/cobalt/teal/amber palettes on bright rooms, luminous ivory/gold/mint palettes on darker moody rooms).
+
+## [0.28.8] - 2026-12-31
+
+### Added
+
+- Added the dedicated `/destinations` page ([DestinationsPage.tsx](src/pages/DestinationsPage.tsx)) displaying all **28 Indian states and 8 union territories** as image cards with each region's famous landmark (local WebP photos in `public/images/states/` plus existing landscape assets), search & region/type filters, and click-to-search links.
+- Wired **Destinations** in [Navbar.tsx](src/components/Navbar.tsx) (visible across all pages) and [MobileBottomNav.tsx](src/components/MobileBottomNav.tsx) directly to `/destinations`.
+
+## [0.28.7] - 2026-12-31
+
+### Changed
+
+- Converted the 10 uploaded room & stay photos to WebP in `public/images/explore/slide-01.webp`–`slide-10.webp` and updated [ExploreBannerSlider.tsx](src/components/ExploreBannerSlider.tsx) to auto-advance every **5 seconds** with smooth cross-fades, Ken Burns zoom, slide counter (`01 / 10`), and a 5s progress bar inside the dots pill.
+- Added **Sora** typography (`--font-modern`) in [index.html](index.html) / [index.css](src/index.css) and introduced `size="large"` on [HotelSearchForm.tsx](src/components/HotelSearchForm.tsx) (plus `large` on [DateRangePicker.tsx](src/components/DateRangePicker.tsx)) for the Explore page: wider `1180px` glass pill (`90px` desktop height), modern rose/violet/cyan color accents, larger `Sora` text, and a vibrant coral-to-violet gradient **Search** button in both light and dark modes.
+
+## [0.28.6] - 2026-12-31
+
+### Fixed
+
+- Mapped `dateOfBirth` to `"DateOfBirth"` (capital `D`) in `updateUserProfile()` ([users.ts](src/api/users.ts)) because the backend `PATCH /api/v1/users/profile` DTO silently ignored lowercase `"dateOfBirth"` while returning `204 No Content` (verified live against `http://localhost:9091/api/v1`). Documented in [docs/known-issues.md](docs/known-issues.md) and [docs/api.md](docs/api.md).
+
+### Added
+
+- Replaced the desktop user pill link in [Navbar.tsx](src/components/Navbar.tsx) with an accessible dropdown menu showing the user's name, email, role badge, **Profile**, and **Log out** (reusing `LogoutConfirmModal`, with outside-click, Escape, and route-change closing).
+
 ## [0.28.5] - 2026-12-30
 
 ### Changed

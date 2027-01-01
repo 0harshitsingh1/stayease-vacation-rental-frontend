@@ -13,20 +13,20 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
-import { updateUserProfile } from '../api/users';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
+import { updateUserProfile } from '../services/users';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
 import {
   EditProfileModal,
   type ProfileFocusField,
-} from '../components/EditProfileModal';
-import { LogoutConfirmModal } from '../components/LogoutConfirmModal';
-import { useAuth } from '../context/useAuth';
-import { useToast } from '../context/useToast';
-import { isValidDateString } from '../lib/hotelSearch';
-import { hasHotelManagerRole } from '../lib/jwt';
+} from '../components/profile/EditProfileModal';
+import { LogoutConfirmModal } from '../components/profile/LogoutConfirmModal';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
+import { isValidDateString } from '../utils/hotelSearch';
+import { hasHotelManagerRole } from '../utils/jwt';
 import { ApiRequestError } from '../types/api';
 import type { ProfileGender } from '../types/auth';
 

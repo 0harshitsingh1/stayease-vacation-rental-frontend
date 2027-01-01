@@ -10,15 +10,15 @@ import {
   logoutUser,
   refreshAccessToken,
   signupUser,
-} from '../api/auth';
-import { registerAuthLifecycleHandlers } from '../api/client';
-import { getUserProfile } from '../api/users';
-import { extractRolesFromToken } from '../lib/jwt';
+} from '../services/auth';
+import { registerAuthLifecycleHandlers } from '../services/client';
+import { getUserProfile } from '../services/users';
+import { extractRolesFromToken } from '../utils/jwt';
 import {
   clearAccessToken,
   getAccessToken,
   setAccessToken,
-} from '../lib/tokenStore';
+} from '../utils/tokenStore';
 import type { LoginRequest, SignupRequest, UserProfile } from '../types/auth';
 import { AuthContext, type AuthContextValue } from './authContextObject';
 

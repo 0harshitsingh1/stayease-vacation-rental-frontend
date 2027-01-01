@@ -1,44 +1,43 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   ArrowUpDown,
-  MapPin,
-  Pencil,
   RefreshCw,
   RotateCcw,
   SearchX,
   SlidersHorizontal,
-  X,
 } from 'lucide-react';
-import { searchHotels } from '../api/hotels';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { HotelCard } from '../components/HotelCard';
-import { HotelSearchForm } from '../components/HotelSearchForm';
-import { Pagination } from '../components/Pagination';
-import { Skeleton } from '../components/Skeleton';
+import { searchHotels } from '../services/hotels';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
+import { ExploreBannerSlider } from '../components/explore/ExploreBannerSlider';
+import { ExploreDiscoverySections } from '../components/explore/ExploreDiscoverySections';
+import { HotelCard } from '../components/hotel/HotelCard';
+import { HotelSearchForm } from '../components/hotel/HotelSearchForm';
+import { Pagination } from '../components/common/Pagination';
+import { Skeleton } from '../components/common/Skeleton';
+import { useTheme } from '../hooks/useTheme';
 import {
   getAlternateCityNames,
   normalizeCityName,
-} from '../lib/citySearch';
+} from '../utils/citySearch';
 import {
   addDaysToDateString,
   buildSearchQueryParams,
   DEFAULT_PAGE_SIZE,
-  formatCompactDateRange,
   formatDisplayDate,
   getTodayDateString,
   parseSearchQueryParams,
   type HotelSearchValidationInput,
-} from '../lib/hotelSearch';
+} from '../utils/hotelSearch';
 import { ApiRequestError } from '../types/api';
 import type { HotelSearchResponse } from '../types/hotel';
 
 type SortOption = 'default' | 'price_asc' | 'price_desc' | 'name_asc';
 
-const QUICK_DESTINATIONS = ['Goa', 'Mumbai', 'Jaipur', 'Bengaluru', 'Udaipur', 'Rishikesh'];
+const QUICK_FALLBACK_CITIES = ['Goa', 'Mumbai', 'Jaipur', 'Bengaluru'];
 
 const MAX_PRICE_FILTERS: { label: string; value: number | null }[] = [
   { label: 'Any price', value: null },
@@ -70,6 +69,8 @@ function HotelCardSkeleton() {
 export function SearchResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
+  const { theme } = useTheme();
+  const resultsRef = useRef<HTMLDivElement | null>(null);
 
   const parsed = useMemo(
     () => parseSearchQueryParams(searchParams),
@@ -81,9 +82,6 @@ export function SearchResultsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retryCounter, setRetryCounter] = useState(0);
-
-  // UI toggles for compact sticky summary & consolidated filter/sort panel
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // Client-side filter & sort controls over the currently loaded page
@@ -129,7 +127,6 @@ export function SearchResultsPage() {
         });
 
         // If primary spelling returned 0 results, check common DB alternate spelling
-        // (e.g. "Bangalore" vs "Bengaluru", "Alleppey" vs "Alappuzha", "Kodagu" vs "Coorg")
         if (primary.content.length === 0) {
           const alternates = getAlternateCityNames(canonicalCity);
           for (const altCity of alternates) {
@@ -256,14 +253,23 @@ export function SearchResultsPage() {
     );
   }
 
+  function scrollToResults() {
+    window.setTimeout(() => {
+      resultsRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 60);
+  }
+
   function handleSearch(values: HotelSearchValidationInput) {
-    setIsSearchOpen(false);
     const nextParams = buildSearchQueryParams({
       ...values,
       page: 0,
       size: parsed.params?.size ?? DEFAULT_PAGE_SIZE,
     });
     setSearchParams(nextParams);
+    scrollToResults();
   }
 
   function handleQuickCity(targetCity: string) {
@@ -285,7 +291,7 @@ export function SearchResultsPage() {
       page: nextPage,
     });
     setSearchParams(nextParams);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToResults();
   }
 
   const initialFormValues = useMemo(
@@ -300,297 +306,256 @@ export function SearchResultsPage() {
     [searchParams],
   );
 
-  const summaryLabel = hasValidParams
-    ? `${city} · ${formatCompactDateRange(startDate, endDate)} · ${roomCount} ${roomCount === 1 ? 'room' : 'rooms'}`
-    : '';
-
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-[var(--se-bg)]">
-      {/* Sticky ONE-LINE search summary bar (only this bar is sticky) */}
-      {hasValidParams && (
-        <div className="sticky top-[72px] z-30 border-b border-[var(--se-border)] bg-[var(--se-surface)] py-2.5 shadow-[var(--se-shadow-sm)]">
-          <div className="se-container flex items-center justify-between gap-3">
-            <p className="tabular-nums min-w-0 truncate text-sm font-semibold text-[var(--se-text)] sm:text-base">
-              {summaryLabel}
-            </p>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsSearchOpen((prev) => !prev)}
-              aria-expanded={isSearchOpen}
-              className="min-h-[44px] shrink-0 px-4"
+    <div className="min-h-[calc(100vh-72px)] overflow-x-clip bg-[var(--se-bg)]">
+      {/* 1. Banner slider (~380px high on desktop) */}
+      <ExploreBannerSlider />
+
+      {/* 2. Large modern booking bar overlapping the bottom edge of the banner */}
+      <div className="relative z-30 -mt-9 px-3 sm:px-5 md:sticky md:top-[82px] md:-mt-11 lg:px-6">
+        <div className="mx-auto max-w-[1180px]">
+          <HotelSearchForm
+            initialValues={initialFormValues}
+            onSearch={handleSearch}
+            variant="hero"
+            size="large"
+            glass={theme === 'dark'}
+            lightGlass={theme === 'light'}
+            isLoading={isLoading}
+          />
+        </div>
+      </div>
+
+      <main className="se-container pb-12 pt-7 sm:pt-10">
+        {parsed.error && (
+          <div className="mb-6">
+            <Alert variant="error">{parsed.error}</Alert>
+          </div>
+        )}
+
+        {/* Results appear DIRECTLY below the search bar */}
+        <div ref={resultsRef} className="scroll-mt-[192px]">
+          {hasValidParams && isLoading && (
+            <section
+              aria-busy="true"
+              aria-label="Loading hotel results"
+              className="mb-12"
             >
-              {isSearchOpen ? (
-                <>
-                  <X className="h-4 w-4" aria-hidden="true" />
-                  Close
-                </>
-              ) : (
-                <>
-                  <Pencil className="h-4 w-4" aria-hidden="true" />
-                  Edit
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-      )}
+              <div className="mb-6 space-y-2">
+                <Skeleton className="h-9 w-64" />
+                <Skeleton className="h-4 w-80 max-w-full" />
+              </div>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <HotelCardSkeleton key={index} />
+                ))}
+              </div>
+            </section>
+          )}
 
-      {/* Expandable search form (not sticky — scrolls naturally) */}
-      {(isSearchOpen || !parsed.hasAnyParam || parsed.error) && (
-        <div className="border-b border-[var(--se-border)] bg-[var(--se-surface-soft)] py-4">
-          <div className="se-container">
-            <HotelSearchForm
-              initialValues={initialFormValues}
-              onSearch={handleSearch}
-              variant="compact"
-              isLoading={isLoading}
-            />
-          </div>
-        </div>
-      )}
-
-      <main className="se-container py-6 sm:py-8">
-        {!parsed.hasAnyParam && (
-          <Card padding="lg" className="text-center sm:py-16">
-            <Badge variant="brand">Explore stays</Badge>
-            <h1 className="font-display mt-3 text-3xl font-bold text-[var(--se-text)] sm:text-4xl">
-              Where would you like to stay?
-            </h1>
-            <p className="mx-auto mt-2.5 max-w-md text-sm leading-6 text-[var(--se-text-muted)]">
-              Enter a city, travel dates, and room count above — or pick a
-              destination below to search live availability.
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-2.5">
-              {QUICK_DESTINATIONS.map((dest) => (
-                <button
-                  key={dest}
+          {hasValidParams && !isLoading && error && (
+            <Card padding="lg" className="mb-12 space-y-4">
+              <Alert variant="error">{error}</Alert>
+              <div>
+                <Button
                   type="button"
-                  onClick={() => handleQuickCity(dest)}
-                  className="btn-press inline-flex items-center gap-1.5 rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-4 py-2 text-sm font-semibold text-[var(--se-text)] hover:border-[var(--se-brand)] hover:bg-[var(--se-brand-soft)] hover:text-[var(--se-brand-text)]"
+                  variant="secondary"
+                  onClick={() => setRetryCounter((count) => count + 1)}
                 >
-                  <MapPin
-                    className="h-3.5 w-3.5 text-[var(--se-brand)]"
-                    aria-hidden="true"
-                  />
-                  {dest}
-                </button>
-              ))}
-            </div>
-          </Card>
-        )}
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Retry search
+                </Button>
+              </div>
+            </Card>
+          )}
 
-        {parsed.error && <Alert variant="error">{parsed.error}</Alert>}
-
-        {hasValidParams && isLoading && (
-          <section aria-busy="true" aria-label="Loading hotel results">
-            <div className="mb-6 space-y-2">
-              <Skeleton className="h-9 w-64" />
-              <Skeleton className="h-4 w-80 max-w-full" />
-            </div>
-            <Skeleton className="mb-7 h-20 w-full rounded-2xl" />
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }, (_, index) => (
-                <HotelCardSkeleton key={index} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {hasValidParams && !isLoading && error && (
-          <Card padding="lg" className="space-y-4">
-            <Alert variant="error">{error}</Alert>
-            <div>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setRetryCounter((count) => count + 1)}
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                Retry search
-              </Button>
-            </div>
-          </Card>
-        )}
-
-        {hasValidParams && !isLoading && !error && results && (
-          <section className="page-enter">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h1 className="font-display text-2xl font-bold text-[var(--se-text)] sm:text-3xl">
-                  Stays in {city}
-                </h1>
-                <p className="tabular-nums mt-1 text-sm text-[var(--se-text-muted)]">
-                  {results.totalElements}{' '}
-                  {results.totalElements === 1 ? 'stay' : 'stays'} ·{' '}
-                  {formatDisplayDate(startDate)} – {formatDisplayDate(endDate)}
-                  {results.totalPages > 1
-                    ? ` · Page ${results.number + 1} of ${results.totalPages}`
-                    : ''}
-                </p>
-                {matchedCityLabel && matchedCityLabel !== city && (
-                  <p className="mt-1 text-xs font-medium text-[var(--se-brand-text)]">
-                    Showing stays listed under {matchedCityLabel}.
+          {hasValidParams && !isLoading && !error && results && (
+            <section className="page-enter mb-12">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-display text-2xl font-bold text-[var(--se-text)] sm:text-3xl">
+                    Stays in{' '}
+                    <span
+                      className="font-normal italic text-[var(--se-brand)]"
+                      style={{
+                        fontFamily: 'var(--font-serif-italic)',
+                        fontSize: '1.16em',
+                      }}
+                    >
+                      {city}
+                    </span>
+                  </h2>
+                  <p className="tabular-nums mt-1 text-sm text-[var(--se-text-muted)]">
+                    {results.totalElements}{' '}
+                    {results.totalElements === 1 ? 'stay' : 'stays'} ·{' '}
+                    {formatDisplayDate(startDate)} – {formatDisplayDate(endDate)}
+                    {results.totalPages > 1
+                      ? ` · Page ${results.number + 1} of ${results.totalPages}`
+                      : ''}
                   </p>
+                  {matchedCityLabel && matchedCityLabel !== city && (
+                    <p className="mt-1 text-xs font-medium text-[var(--se-brand-text)]">
+                      Showing stays listed under {matchedCityLabel}.
+                    </p>
+                  )}
+                </div>
+
+                {results.content.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setIsFilterOpen((prev) => !prev)}
+                    aria-expanded={isFilterOpen}
+                    className="min-h-[44px] shrink-0"
+                  >
+                    <SlidersHorizontal
+                      className="h-4 w-4 text-[var(--se-brand)]"
+                      aria-hidden="true"
+                    />
+                    Filter &amp; sort
+                    {activeFilterCount > 0 && (
+                      <Badge
+                        variant="brand"
+                        className="tabular-nums ml-1 px-2 py-0.5"
+                      >
+                        {activeFilterCount}
+                      </Badge>
+                    )}
+                  </Button>
                 )}
               </div>
 
               {results.content.length > 0 && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setIsFilterOpen((prev) => !prev)}
-                  aria-expanded={isFilterOpen}
-                  className="min-h-[44px] shrink-0"
+                <div
+                  data-open={isFilterOpen}
+                  aria-hidden={!isFilterOpen}
+                  className="se-collapse"
                 >
-                  <SlidersHorizontal
-                    className="h-4 w-4 text-[var(--se-brand)]"
-                    aria-hidden="true"
-                  />
-                  Filter &amp; sort
-                  {activeFilterCount > 0 && (
-                    <Badge variant="brand" className="tabular-nums ml-1 px-2 py-0.5">
-                      {activeFilterCount}
-                    </Badge>
-                  )}
-                </Button>
-              )}
-            </div>
+                  <div className="se-collapse-inner">
+                    <Card padding="md" className="mb-6 space-y-4">
+                      <div>
+                        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--se-text-muted)]">
+                          Price per night
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {MAX_PRICE_FILTERS.map((option) => {
+                            const active = maxPrice === option.value;
+                            return (
+                              <button
+                                key={option.label}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setMaxPrice(option.value)}
+                                className={`btn-press min-h-[44px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition md:min-h-[40px] ${
+                                  active
+                                    ? 'bg-[var(--se-brand-cta)] text-white'
+                                    : 'border border-[var(--se-border)] bg-[var(--se-surface-soft)] text-[var(--se-text)] hover:border-[var(--se-brand)]/50'
+                                }`}
+                              >
+                                {option.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-            {results.content.length > 0 && (
-              <div
-                data-open={isFilterOpen}
-                aria-hidden={!isFilterOpen}
-                className="se-collapse"
-              >
-                <div className="se-collapse-inner">
-                  <Card padding="md" className="mb-6 space-y-4">
-                <div>
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--se-text-muted)]">
-                    Price per night
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {MAX_PRICE_FILTERS.map((option) => {
-                      const active = maxPrice === option.value;
-                      return (
-                        <button
-                          key={option.label}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setMaxPrice(option.value)}
-                          className={`btn-press min-h-[44px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition md:min-h-[40px] ${
-                            active
-                              ? 'bg-[var(--se-brand-cta)] text-white'
-                              : 'border border-[var(--se-border)] bg-[var(--se-surface-soft)] text-[var(--se-text)] hover:border-[var(--se-brand)]/50'
-                          }`}
+                      <div>
+                        <label
+                          htmlFor="results-sort"
+                          className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--se-text-muted)]"
                         >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                          <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          Sort (this page only)
+                        </label>
+                        <select
+                          id="results-sort"
+                          value={sortBy}
+                          onChange={(event) =>
+                            setSortBy(event.target.value as SortOption)
+                          }
+                          className="block min-h-[44px] w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2 text-base font-medium text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none sm:max-w-xs md:text-sm"
+                        >
+                          <option value="default">Recommended</option>
+                          <option value="price_asc">Price: Low to High</option>
+                          <option value="price_desc">Price: High to Low</option>
+                          <option value="name_asc">Name: A to Z</option>
+                        </select>
+                      </div>
 
-                <div>
-                  <label
-                    htmlFor="results-sort"
-                    className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--se-text-muted)]"
-                  >
-                    <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    Sort (this page only)
-                  </label>
-                  <select
-                    id="results-sort"
-                    value={sortBy}
-                    onChange={(event) =>
-                      setSortBy(event.target.value as SortOption)
-                    }
-                    className="block min-h-[44px] w-full rounded-xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-3.5 py-2 text-base font-medium text-[var(--se-text)] focus:border-[var(--se-brand)] focus:outline-none sm:max-w-xs md:text-sm"
-                  >
-                    <option value="default">Recommended</option>
-                    <option value="price_asc">Price: Low to High</option>
-                    <option value="price_desc">Price: High to Low</option>
-                    <option value="name_asc">Name: A to Z</option>
-                  </select>
-                </div>
+                      {availableAmenities.length > 0 && (
+                        <div>
+                          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--se-text-muted)]">
+                            Amenities
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {availableAmenities.map((amenity) => {
+                              const selected = selectedAmenities.includes(amenity);
+                              return (
+                                <button
+                                  key={amenity}
+                                  type="button"
+                                  onClick={() => toggleAmenity(amenity)}
+                                  aria-pressed={selected}
+                                  className={`btn-press min-h-[44px] rounded-full px-3.5 py-1 text-xs font-medium transition md:min-h-[38px] md:px-3 ${
+                                    selected
+                                      ? 'bg-[var(--se-text)] text-[var(--se-bg)]'
+                                      : 'border border-[var(--se-border)] bg-transparent text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
+                                  }`}
+                                >
+                                  {amenity}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
 
-                {availableAmenities.length > 0 && (
-                  <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--se-text-muted)]">
-                      Amenities
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {availableAmenities.map((amenity) => {
-                        const selected = selectedAmenities.includes(amenity);
-                        return (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--se-border)] pt-3">
+                        <p
+                          role="status"
+                          aria-atomic="true"
+                          className="text-xs text-[var(--se-text-muted)]"
+                        >
+                          Showing {filteredAndSorted.length} of{' '}
+                          {results.content.length} stays (current page only).
+                        </p>
+                        {hasActiveFilters && (
                           <button
-                            key={amenity}
                             type="button"
-                            onClick={() => toggleAmenity(amenity)}
-                            aria-pressed={selected}
-                            className={`btn-press min-h-[44px] rounded-full px-3.5 py-1 text-xs font-medium transition md:min-h-[38px] md:px-3 ${
-                              selected
-                                ? 'bg-[var(--se-text)] text-[var(--se-bg)]'
-                                : 'border border-[var(--se-border)] bg-transparent text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]'
-                            }`}
+                            onClick={resetFilters}
+                            className="btn-press inline-flex min-h-[40px] items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--se-brand-text)] hover:bg-[var(--se-brand-soft)]"
                           >
-                            {amenity}
+                            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                            Reset
                           </button>
-                        );
-                      })}
-                    </div>
+                        )}
+                      </div>
+                    </Card>
                   </div>
-                )}
+                </div>
+              )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--se-border)] pt-3">
-                  <p
-                    role="status"
-                    aria-atomic="true"
-                    className="text-xs text-[var(--se-text-muted)]"
-                  >
-                    Showing {filteredAndSorted.length} of{' '}
-                    {results.content.length} stays (current page only).
+              {results.content.length === 0 ? (
+                <Card
+                  padding="lg"
+                  className="flex flex-col items-center border-dashed py-14 text-center"
+                >
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--se-brand-soft)] text-[var(--se-brand-text)]">
+                    <SearchX className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display mt-4 text-2xl font-bold text-[var(--se-text)]">
+                    No stays found in {city}
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm leading-6 text-[var(--se-text-muted)]">
+                    No properties matched {formatDisplayDate(startDate)} –{' '}
+                    {formatDisplayDate(endDate)} for {roomCount}{' '}
+                    {roomCount === 1 ? 'room' : 'rooms'}. Try different dates or
+                    pick another city below.
                   </p>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={resetFilters}
-                      className="btn-press inline-flex min-h-[40px] items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--se-brand-text)] hover:bg-[var(--se-brand-soft)]"
-                    >
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      Reset
-                    </button>
-                  )}
-                </div>
-                  </Card>
-                </div>
-              </div>
-            )}
-
-            {results.content.length === 0 ? (
-              <Card
-                padding="lg"
-                className="flex flex-col items-center border-dashed py-16 text-center"
-              >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--se-brand-soft)] text-[var(--se-brand-text)]">
-                  <SearchX className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <h2 className="font-display mt-4 text-2xl font-bold text-[var(--se-text)]">
-                  No stays found in {city}
-                </h2>
-                <p className="mt-2 max-w-md text-sm leading-6 text-[var(--se-text-muted)]">
-                  No properties matched {formatDisplayDate(startDate)} –{' '}
-                  {formatDisplayDate(endDate)} for {roomCount}{' '}
-                  {roomCount === 1 ? 'room' : 'rooms'}. Try different dates or
-                  explore another city below.
-                </p>
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
-                  {QUICK_DESTINATIONS.filter(
-                    (dest) => dest.toLowerCase() !== city.toLowerCase(),
-                  )
-                    .slice(0, 4)
-                    .map((dest) => (
+                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    {QUICK_FALLBACK_CITIES.filter(
+                      (dest) => dest.toLowerCase() !== city.toLowerCase(),
+                    ).map((dest) => (
                       <Button
                         key={dest}
                         type="button"
@@ -601,59 +566,63 @@ export function SearchResultsPage() {
                         Try {dest}
                       </Button>
                     ))}
-                </div>
-              </Card>
-            ) : filteredAndSorted.length === 0 ? (
-              <Card
-                padding="lg"
-                className="flex flex-col items-center border-dashed py-14 text-center"
-              >
-                <h2 className="font-display text-2xl font-bold text-[var(--se-text)]">
-                  No stays match your filters
-                </h2>
-                <p className="mt-2 max-w-md text-sm text-[var(--se-text-muted)]">
-                  Try clearing your price or amenity filters for this page.
-                </p>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="mt-5"
-                  onClick={resetFilters}
+                  </div>
+                </Card>
+              ) : filteredAndSorted.length === 0 ? (
+                <Card
+                  padding="lg"
+                  className="flex flex-col items-center border-dashed py-14 text-center"
                 >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  Clear filters
-                </Button>
-              </Card>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {filteredAndSorted.map((item, index) => (
-                    <div
-                      key={item.hotel.id}
-                      className="stagger-item flex"
-                      style={{
-                        animationDelay: `${Math.min(index * 35, 240)}ms`,
-                      }}
-                    >
-                      <HotelCard
-                        item={item}
-                        backToSearch={location.search}
-                      />
-                    </div>
-                  ))}
-                </div>
+                  <h3 className="font-display text-2xl font-bold text-[var(--se-text)]">
+                    No stays match your filters
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm text-[var(--se-text-muted)]">
+                    Try clearing your price or amenity filters for this page.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="mt-5"
+                    onClick={resetFilters}
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    Clear filters
+                  </Button>
+                </Card>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {filteredAndSorted.map((item, index) => (
+                      <div
+                        key={item.hotel.id}
+                        className="stagger-item flex"
+                        style={{
+                          animationDelay: `${Math.min(index * 35, 240)}ms`,
+                        }}
+                      >
+                        <HotelCard
+                          item={item}
+                          backToSearch={location.search}
+                        />
+                      </div>
+                    ))}
+                  </div>
 
-                <div className="mt-12">
-                  <Pagination
-                    currentPage={results.number}
-                    totalPages={results.totalPages}
-                    onPageChange={handlePageChange}
-                  />
-                </div>
-              </>
-            )}
-          </section>
-        )}
+                  <div className="mt-10">
+                    <Pagination
+                      currentPage={results.number}
+                      totalPages={results.totalPages}
+                      onPageChange={handlePageChange}
+                    />
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+        </div>
+
+        {/* 3. Popular destinations, 4. Choose your kind of trip, 5. How booking works */}
+        <ExploreDiscoverySections onSelectCity={handleQuickCity} />
       </main>
     </div>
   );

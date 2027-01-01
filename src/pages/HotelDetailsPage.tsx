@@ -22,36 +22,36 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { initBooking } from '../api/bookings';
-import { getHotelInfo } from '../api/hotels';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
+import { initBooking } from '../services/bookings';
+import { getHotelInfo } from '../services/hotels';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
 import {
   BookingDatesModal,
   type BookingStaySelection,
-} from '../components/BookingDatesModal';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { ImageWithFallback } from '../components/ImageWithFallback';
-import { RoomCard } from '../components/RoomCard';
-import { Skeleton } from '../components/Skeleton';
-import { useAuth } from '../context/useAuth';
-import { useToast } from '../context/useToast';
+} from '../components/booking/BookingDatesModal';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
+import { ImageWithFallback } from '../components/common/ImageWithFallback';
+import { RoomCard } from '../components/hotel/RoomCard';
+import { Skeleton } from '../components/common/Skeleton';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { getAmenityIcon } from '../lib/amenityIcons';
+import { getAmenityIcon } from '../utils/amenityIcons';
 import {
   savePendingBookingId,
   savePendingBookingSnapshot,
-} from '../lib/bookingStorage';
+} from '../utils/bookingStorage';
 import {
   formatInr,
   getTodayDateString,
   isValidDateString,
-} from '../lib/hotelSearch';
+} from '../utils/hotelSearch';
 import {
   getHotelSampleGallery,
   getHotelSampleKey,
-} from '../lib/sampleImages';
+} from '../utils/sampleImages';
 import { ApiRequestError } from '../types/api';
 import type { HotelInfoResponse, Room } from '../types/hotel';
 

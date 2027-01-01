@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, Loader2, RefreshCw } from 'lucide-react';
-import { getBookingStatus } from '../api/bookings';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { useToast } from '../context/useToast';
+import { getBookingStatus } from '../services/bookings';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
+import { useToast } from '../hooks/useToast';
 import {
   clearPendingBooking,
   getPendingBookingId,
-} from '../lib/bookingStorage';
+} from '../utils/bookingStorage';
 import { ApiRequestError } from '../types/api';
 
 const POLL_INTERVAL_MS = 2000;

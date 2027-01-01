@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarCheck2,
   Clock3,
   CreditCard,
+  Grid2x2,
   KeyRound,
   MapPin,
   Search,
@@ -12,25 +13,27 @@ import {
   Undo2,
   Wallet,
 } from 'lucide-react';
-import { Card } from '../components/Card';
-import { HotelSearchForm } from '../components/HotelSearchForm';
-import { ImageWithFallback } from '../components/ImageWithFallback';
+import { AllDestinationsModal } from '../components/home/AllDestinationsModal';
+import { Card } from '../components/common/Card';
+import { Hero3DExperience } from '../components/home/Hero3DExperience';
+import { ImageWithFallback } from '../components/common/ImageWithFallback';
 import {
   SunsetReveal,
   SunsetStaggerGroup,
   SunsetStaggerItem,
-} from '../components/MotionReveal';
-import { Skeleton } from '../components/Skeleton';
-import { SunsetScrollBackdrop } from '../components/SunsetScrollBackdrop';
-import { SunsetScrollShowcase } from '../components/SunsetScrollShowcase';
-import { useSmoothScroll } from '../context/useSmoothScroll';
-import { useAuth } from '../context/useAuth';
+} from '../components/common/MotionReveal';
+import { Skeleton } from '../components/common/Skeleton';
+import { useAuth } from '../hooks/useAuth';
+import { useSmoothScroll } from '../hooks/useSmoothScroll';
+import { HERO_DESTINATIONS } from '../data/destinations';
 import {
+  addDaysToDateString,
   buildSearchQueryParams,
   DEFAULT_PAGE_SIZE,
+  DEFAULT_ROOM_COUNT,
+  getTodayDateString,
   type HotelSearchValidationInput,
-} from '../lib/hotelSearch';
-import { HERO_IMAGE } from '../lib/sampleImages';
+} from '../utils/hotelSearch';
 
 interface PopularDestination {
   city: string;
@@ -135,15 +138,15 @@ const HOW_IT_WORKS = [
 ];
 
 export function HomePage() {
-  const { user, isAuthenticated } = useAuth();
+  useAuth();
   const { scrollTo } = useSmoothScroll();
   const navigate = useNavigate();
 
-  const searchSectionRef = useRef<HTMLDivElement | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | undefined>(
     undefined,
   );
   const [focusDateSignal, setFocusDateSignal] = useState(0);
+  const [isAllModalOpen, setIsAllModalOpen] = useState(false);
   const [loadedDestImages, setLoadedDestImages] = useState<Set<string>>(
     () => new Set(),
   );
@@ -157,12 +160,24 @@ export function HomePage() {
     navigate(`/hotels/search?${query.toString()}`);
   }
 
-  function handleDestinationClick(city: string) {
+  function handleDestinationSearch(city: string) {
+    const startDate = getTodayDateString();
+    const endDate = addDaysToDateString(startDate, 1);
+    const query = buildSearchQueryParams({
+      city,
+      startDate,
+      endDate,
+      roomCount: DEFAULT_ROOM_COUNT,
+      page: 0,
+      size: DEFAULT_PAGE_SIZE,
+    });
+    navigate(`/hotels/search?${query.toString()}`);
+  }
+
+  function handleDestinationPrefill(city: string) {
     setSelectedCity(city);
     setFocusDateSignal((count) => count + 1);
-    if (searchSectionRef.current) {
-      scrollTo(searchSectionRef.current, { offset: -120 });
-    }
+    scrollTo(0);
   }
 
   function markImageLoaded(path: string) {
@@ -175,91 +190,47 @@ export function HomePage() {
   }
 
   return (
-    <main className="relative">
-      {/* Fixed Sunset Scroll atmospheric sky, sinking sun & top progress bar */}
-      <SunsetScrollBackdrop />
+    <main className="relative bg-[var(--se-bg)] text-[var(--se-text)]">
+      {/* 1. Cinematic 3D Scroll Hero Experience */}
+      <Hero3DExperience
+        onSearch={handleSearch}
+        onSelectDestination={handleDestinationSearch}
+        selectedCity={selectedCity}
+        focusDateSignal={focusDateSignal}
+      />
 
-      {/* 1. Framed coastal resort infinity-pool hero poster */}
-      <div className="relative z-20 mx-auto max-w-[1600px] px-3 pt-3 sm:px-5 sm:pt-4 lg:px-6 lg:pt-5">
-        <section
-          aria-label="Find your perfect stay"
-          className="se-poster-card relative flex min-h-[500px] w-full flex-col justify-end rounded-[24px] bg-[#0f172a] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.45)] ring-1 ring-white/20 sm:min-h-[560px] sm:rounded-[28px] lg:min-h-[min(640px,calc(100svh-36px))] lg:rounded-[32px]"
-        >
-          {/* Overflow-clipped photo layer so search dropdowns extend cleanly outside */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] sm:rounded-[28px] lg:rounded-[32px]">
-            <div className="se-poster-img-wrap h-full w-full">
-              <ImageWithFallback
-                src={HERO_IMAGE.src}
-                alt={HERO_IMAGE.alt}
-                eager
-                fetchPriority="high"
-                className="se-hero-zoom h-full w-full object-cover object-center"
-              />
-            </div>
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0b0a12]/80 via-[#0f172a]/28 to-[#0f172a]/18"
-            />
-            <div
-              aria-hidden="true"
-              className="se-poster-sheen absolute inset-0"
-            />
-          </div>
-
-          <div className="se-container relative z-20 flex flex-col items-center pb-8 pt-24 text-center sm:pb-12 sm:pt-28 lg:pb-14">
-            <div className="max-w-2xl">
-              <h1 className="se-hero-stagger-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] sm:text-5xl">
-                Find your perfect stay
-              </h1>
-              <p className="se-hero-stagger-2 mx-auto mt-2.5 max-w-lg text-sm leading-6 text-white/95 drop-shadow-[0_1px_8px_rgba(0,0,0,0.35)] sm:mt-3 sm:text-base">
-                {isAuthenticated && user
-                  ? `Welcome back, ${user.name.split(' ')[0]}. Search stays across India in INR.`
-                  : 'Search curated stays across India in INR.'}
-              </p>
-            </div>
-
-            <div
-              ref={searchSectionRef}
-              className="se-hero-stagger-3 mt-6 w-full scroll-mt-24 sm:mt-8"
-            >
-              <HotelSearchForm
-                initialValues={
-                  selectedCity !== undefined ? { city: selectedCity } : undefined
-                }
-                focusDateSignal={focusDateSignal}
-                onSearch={handleSearch}
-                variant="hero"
-              />
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* Sunset-transparent content wrapper sitting cleanly above the sky backdrop */}
-      <div className="relative z-10">
-        {/* 2. Destinations showcase */}
-        <SunsetScrollShowcase onSelectDestination={handleDestinationClick} />
-
-        {/* 3. Popular Destinations */}
-        <section id="destinations" className="scroll-mt-20 py-6 sm:py-12 md:py-16">
+      {/* Main page content sitting on crisp theme background */}
+      <div className="relative z-10 bg-[var(--se-bg)]">
+        {/* 2. Popular Destinations + View all 20 destinations grid trigger */}
+        <section id="destinations" className="scroll-mt-20 py-10 sm:py-14 md:py-20">
           <div className="se-container">
-            <SunsetReveal>
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl md:text-4xl">
-                Popular destinations
-              </h2>
-              <p className="mt-1.5 max-w-xl text-sm leading-6 text-white/90">
-                Select a city to fill your search.
-              </p>
+            <SunsetReveal className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[var(--se-text)] sm:text-3xl md:text-4xl">
+                  Popular destinations
+                </h2>
+                <p className="mt-1.5 max-w-xl text-sm leading-6 text-[var(--se-text-muted)]">
+                  Select a city to search stays, or browse all {HERO_DESTINATIONS.length} destinations.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAllModalOpen(true)}
+                className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--se-text)] shadow-sm transition hover:border-[var(--se-brand)] hover:text-[var(--se-brand-text)]"
+              >
+                <Grid2x2 className="h-4 w-4 text-[var(--se-brand)]" aria-hidden="true" />
+                View all {HERO_DESTINATIONS.length} destinations
+              </button>
             </SunsetReveal>
 
-            <SunsetStaggerGroup className="mt-5 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+            <SunsetStaggerGroup className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
               {POPULAR_DESTINATIONS.map((destination) => {
                 const isLoaded = loadedDestImages.has(destination.image);
                 return (
                   <SunsetStaggerItem key={destination.city}>
                     <button
                       type="button"
-                      onClick={() => handleDestinationClick(destination.city)}
+                      onClick={() => handleDestinationPrefill(destination.city)}
                       className="se-card group flex h-full w-full flex-col overflow-hidden bg-[var(--se-surface)] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--se-brand)]"
                     >
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--se-surface-soft)]">
@@ -303,13 +274,13 @@ export function HomePage() {
         </section>
 
         {/* 4. Why StayEase */}
-        <section id="why-stayease" className="scroll-mt-20 py-6 sm:py-12 md:py-16">
+        <section id="why-stayease" className="scroll-mt-20 bg-[var(--se-surface-soft)] py-10 sm:py-14 md:py-20">
           <div className="se-container">
             <SunsetReveal className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl md:text-4xl">
+              <h2 className="font-display text-2xl font-bold text-[var(--se-text)] sm:text-3xl md:text-4xl">
                 Why StayEase
               </h2>
-              <p className="mt-1.5 text-sm leading-6 text-white/90">
+              <p className="mt-1.5 text-sm leading-6 text-[var(--se-text-muted)]">
                 Built directly into every booking.
               </p>
             </SunsetReveal>
@@ -335,10 +306,10 @@ export function HomePage() {
         </section>
 
         {/* 5. How It Works */}
-        <section id="how-it-works" className="scroll-mt-20 py-6 sm:py-12 md:py-16">
+        <section id="how-it-works" className="scroll-mt-20 py-10 sm:py-14 md:py-20">
           <div className="se-container">
             <SunsetReveal className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl md:text-4xl">
+              <h2 className="font-display text-2xl font-bold text-[var(--se-text)] sm:text-3xl md:text-4xl">
                 How it works
               </h2>
             </SunsetReveal>
@@ -412,6 +383,13 @@ export function HomePage() {
           </div>
         </section>
       </div>
+
+      {isAllModalOpen && (
+        <AllDestinationsModal
+          onClose={() => setIsAllModalOpen(false)}
+          onSelectDestination={handleDestinationSearch}
+        />
+      )}
     </main>
   );
 }

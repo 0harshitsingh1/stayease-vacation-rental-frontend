@@ -14,36 +14,36 @@ import {
   deleteManagerHotel,
   getManagerHotels,
   updateManagerHotel,
-} from '../api/adminHotels';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
-import { HotelFormModal } from '../components/HotelFormModal';
-import { ImageWithFallback } from '../components/ImageWithFallback';
-import { Skeleton } from '../components/Skeleton';
-import { useToast } from '../context/useToast';
-import { getAmenityIcon } from '../lib/amenityIcons';
-import { getHotelSampleKey } from '../lib/sampleImages';
+} from '../services/adminHotels';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
+import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
+import { HotelFormModal } from '../components/manager/HotelFormModal';
+import { ImageWithFallback } from '../components/common/ImageWithFallback';
+import { Skeleton } from '../components/common/Skeleton';
+import { useToast } from '../hooks/useToast';
+import { getAmenityIcon } from '../utils/amenityIcons';
+import { getHotelSampleKey } from '../utils/sampleImages';
 import { ApiRequestError } from '../types/api';
 import type { Hotel, HotelMutationPayload } from '../types/hotel';
 
 function ManagerHotelCardSkeleton() {
   return (
-    <Card padding="none" className="overflow-hidden">
+    <Card padding="none" className="overflow-hidden rounded-3xl">
       <Skeleton className="aspect-[16/10] w-full rounded-none" />
       <div className="space-y-3 p-5">
-        <Skeleton className="h-6 w-2/3" />
-        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-6 w-2/3 rounded-lg" />
+        <Skeleton className="h-4 w-1/3 rounded-lg" />
         <div className="flex gap-1.5 pt-1">
           <Skeleton className="h-6 w-16 rounded-full" />
           <Skeleton className="h-6 w-20 rounded-full" />
         </div>
         <div className="flex gap-2 border-t border-[var(--se-border)] pt-4">
-          <Skeleton className="h-9 flex-1 rounded-xl" />
-          <Skeleton className="h-9 w-9 rounded-xl" />
-          <Skeleton className="h-9 w-9 rounded-xl" />
+          <Skeleton className="h-11 flex-1 rounded-full" />
+          <Skeleton className="h-11 w-11 rounded-full" />
+          <Skeleton className="h-11 w-11 rounded-full" />
         </div>
       </div>
     </Card>
@@ -175,40 +175,83 @@ export function ManagerHotelsPage() {
     }
   }
 
+  const activeCount = hotels.filter((hotel) => hotel.active).length;
+
   return (
     <div className="min-h-[calc(100vh-72px)] bg-[var(--se-bg)]">
-      <main className="se-container page-enter py-8 sm:py-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      {/* Atmospheric Hero Header Band matching Explore, Destinations & My Bookings */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#121629] via-[#1b1834] to-[#0f172a] py-10 text-white sm:py-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ff4d6d]/22 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#7c3aed]/24 blur-3xl"
+        />
+
+        <div className="se-container relative z-10 mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-5">
           <div>
-            <Badge variant="brand">Hotel Manager</Badge>
-            <h1 className="font-display mt-3 text-3xl font-extrabold text-[var(--se-text)] sm:text-4xl">
-              Your properties
+            <span className="font-modern inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-white/90 backdrop-blur-md">
+              <Building2 className="h-3.5 w-3.5 text-[#ff9eb0]" aria-hidden="true" />
+              Hotel Manager
+            </span>
+            <h1 className="font-modern mt-3 text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+              Your{' '}
+              <span
+                className="inline-block bg-gradient-to-r from-[#ff9eb0] via-[#ffd0a6] to-[#c4b5fd] bg-clip-text pr-1.5 font-normal italic text-transparent"
+                style={{
+                  fontFamily: 'var(--font-serif-italic)',
+                  fontSize: '1.16em',
+                }}
+              >
+                properties
+              </span>
             </h1>
-            <p className="mt-1.5 text-sm text-[var(--se-text-muted)]">
-              Create, update, and manage rooms for your StayEase hotels.
+            <p className="mt-1.5 text-sm text-white/80">
+              Create, update, and manage rooms, bookings, pricing, and reports for your StayEase hotels.
             </p>
+            {!isLoading && !error && hotels.length > 0 && (
+              <div className="font-modern mt-4 flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-medium text-white/90">
+                  <span className="tabular-nums font-bold text-white">{hotels.length}</span>
+                  {hotels.length === 1 ? 'property' : 'properties'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/15 px-3 py-1 font-medium text-emerald-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                  <span className="tabular-nums font-bold">{activeCount}</span>
+                  active
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Button
+            <button
               type="button"
-              variant="secondary"
               onClick={() => void loadHotels()}
               disabled={isLoading}
+              className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/22 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
               Refresh
-            </Button>
-            <Button type="button" variant="primary" onClick={openCreateModal}>
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="se-explore-search-btn font-modern btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-lg"
+            >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add hotel
-            </Button>
+            </button>
           </div>
         </div>
+      </section>
 
+      <main className="se-container page-enter mx-auto max-w-[1200px] py-8 sm:py-10">
         {isLoading && (
           <div
             aria-busy="true"
@@ -222,12 +265,13 @@ export function ManagerHotelsPage() {
         )}
 
         {!isLoading && error && (
-          <Card padding="lg" className="space-y-4">
+          <Card padding="lg" className="space-y-4 rounded-3xl">
             <Alert variant="error">{error}</Alert>
             <div>
               <Button
                 type="button"
                 variant="secondary"
+                className="rounded-full"
                 onClick={() => void loadHotels()}
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -240,27 +284,26 @@ export function ManagerHotelsPage() {
         {!isLoading && !error && hotels.length === 0 && (
           <Card
             padding="lg"
-            className="flex flex-col items-center border-dashed py-16 text-center"
+            className="flex flex-col items-center rounded-3xl border-dashed py-16 text-center"
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--se-brand-soft)] text-[var(--se-brand-text)]">
-              <Building2 className="h-6 w-6" aria-hidden="true" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff4d6d]/15 via-[#f472b6]/15 to-[#7c3aed]/15 text-[#e11d74] dark:text-[#ff9eb0]">
+              <Building2 className="h-7 w-7" aria-hidden="true" />
             </div>
-            <h2 className="font-display mt-4 text-2xl font-bold text-[var(--se-text)]">
+            <h2 className="font-modern mt-4 text-2xl font-bold text-[var(--se-text)]">
               No hotels yet
             </h2>
             <p className="mt-2 max-w-md text-sm leading-6 text-[var(--se-text-muted)]">
               Add your first property to start listing rooms on StayEase. New
               hotels are active automatically.
             </p>
-            <Button
+            <button
               type="button"
-              variant="primary"
-              className="mt-6"
               onClick={openCreateModal}
+              className="se-explore-search-btn font-modern btn-press mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 text-sm font-semibold text-white shadow-lg"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add your first hotel
-            </Button>
+            </button>
           </Card>
         )}
 
@@ -285,7 +328,7 @@ export function ManagerHotelsPage() {
                   <Card
                     interactive
                     padding="none"
-                    className="flex w-full flex-col overflow-hidden"
+                    className="flex w-full flex-col overflow-hidden rounded-3xl transition hover:border-[var(--se-brand)]/40"
                   >
                     <Link
                       to={`/manager/hotels/${hotel.id}`}
@@ -297,31 +340,38 @@ export function ManagerHotelsPage() {
                         alt={hotel.name}
                         className="se-card-img h-full w-full"
                       />
-                      <div className="absolute left-3 top-3">
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/45 to-transparent"
+                      />
+                      <div className="absolute left-3.5 top-3.5 flex items-center gap-2">
                         <Badge variant={hotel.active ? 'success' : 'neutral'}>
                           {hotel.active ? 'Active' : 'Inactive'}
                         </Badge>
                       </div>
+                      <span className="font-modern tabular-nums absolute right-3.5 top-3.5 rounded-full bg-black/45 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
+                        #{hotel.id}
+                      </span>
                     </Link>
 
                     <div className="flex flex-1 flex-col p-5">
                       <div className="min-w-0">
                         <Link
                           to={`/manager/hotels/${hotel.id}`}
-                          className="font-display block truncate text-lg font-bold text-[var(--se-text)] transition hover:text-[var(--se-brand-text)]"
+                          className="font-modern block truncate text-lg font-bold tracking-[-0.015em] text-[var(--se-text)] transition hover:text-[var(--se-brand-text)]"
                         >
                           {hotel.name}
                         </Link>
                         <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--se-text-muted)]">
                           <MapPin
-                            className="h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]"
+                            className="h-3.5 w-3.5 shrink-0 text-[#e11d74] dark:text-[#ff9eb0]"
                             aria-hidden="true"
                           />
                           <span className="truncate">{hotel.city}</span>
                         </p>
                       </div>
 
-                      <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      <div className="mt-3.5 flex flex-wrap gap-1.5 pb-4">
                         {visibleAmenities.length > 0 ? (
                           <>
                             {visibleAmenities.map((amenity) => {
@@ -329,10 +379,10 @@ export function ManagerHotelsPage() {
                               return (
                                 <span
                                   key={amenity}
-                                  className="inline-flex items-center gap-1 rounded-full bg-[var(--se-surface-soft)] px-2.5 py-1 text-xs font-medium text-[var(--se-text)]"
+                                  className="inline-flex items-center gap-1 rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-2.5 py-1 text-xs font-medium text-[var(--se-text)]"
                                 >
                                   <Icon
-                                    className="h-3 w-3 shrink-0 text-[var(--se-brand)]"
+                                    className="h-3 w-3 shrink-0 text-[#7c3aed] dark:text-[#c4b5fd]"
                                     aria-hidden="true"
                                   />
                                   {amenity}
@@ -340,7 +390,7 @@ export function ManagerHotelsPage() {
                               );
                             })}
                             {remainingAmenities > 0 && (
-                              <span className="inline-flex items-center rounded-full bg-[var(--se-surface-soft)] px-2.5 py-1 text-xs font-medium text-[var(--se-text-muted)]">
+                              <span className="inline-flex items-center rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-2.5 py-1 text-xs font-medium text-[var(--se-text-muted)]">
                                 +{remainingAmenities} more
                               </span>
                             )}
@@ -355,7 +405,7 @@ export function ManagerHotelsPage() {
                       <div className="mt-auto flex items-center gap-2 border-t border-[var(--se-border)] pt-4">
                         <Link
                           to={`/manager/hotels/${hotel.id}`}
-                          className="btn-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--se-brand-cta)] px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[var(--se-brand-hover)]"
+                          className="se-explore-search-btn font-modern btn-press inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white shadow-sm"
                         >
                           Manage rooms
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -365,7 +415,7 @@ export function ManagerHotelsPage() {
                           onClick={() => openEditModal(hotel)}
                           aria-label={`Edit ${hotel.name}`}
                           title="Edit hotel"
-                          className="btn-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+                          className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text)] transition hover:border-[var(--se-brand)]/40 hover:bg-[var(--se-surface-soft)]"
                         >
                           <Pencil className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -377,7 +427,7 @@ export function ManagerHotelsPage() {
                           }}
                           aria-label={`Delete ${hotel.name}`}
                           title="Delete hotel"
-                          className="btn-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-[var(--se-surface)] text-red-700 hover:bg-red-50 dark:border-red-800/70 dark:text-red-300 dark:hover:bg-red-950/50"
+                          className="btn-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-red-200 bg-[var(--se-surface)] text-red-700 transition hover:bg-red-50 dark:border-red-800/70 dark:text-red-300 dark:hover:bg-red-950/50"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>

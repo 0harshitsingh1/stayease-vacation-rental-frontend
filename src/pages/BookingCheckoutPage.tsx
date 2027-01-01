@@ -13,22 +13,22 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { addBookingGuests, initiateBookingPayment } from '../api/bookings';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { ImageWithFallback } from '../components/ImageWithFallback';
-import { useToast } from '../context/useToast';
+import { addBookingGuests, initiateBookingPayment } from '../services/bookings';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { Card } from '../components/common/Card';
+import { ImageWithFallback } from '../components/common/ImageWithFallback';
+import { useToast } from '../hooks/useToast';
 import {
   clearPendingBooking,
   getPendingBookingSnapshot,
   savePendingBookingId,
   savePendingBookingSnapshot,
-} from '../lib/bookingStorage';
-import { useBookingCountdown } from '../lib/bookingTimer';
-import { formatInr, isValidDateString } from '../lib/hotelSearch';
-import { getHotelSampleKey } from '../lib/sampleImages';
+} from '../utils/bookingStorage';
+import { useBookingCountdown } from '../utils/bookingTimer';
+import { formatInr, isValidDateString } from '../utils/hotelSearch';
+import { getHotelSampleKey } from '../utils/sampleImages';
 import { ApiRequestError } from '../types/api';
 import type {
   GuestGander,
@@ -139,10 +139,19 @@ export function BookingCheckoutPage() {
     return (
       <div className="min-h-[calc(100vh-72px)] bg-[var(--se-bg)]">
         <main className="se-container flex justify-center py-16">
-          <Card padding="lg" className="w-full max-w-xl text-center">
+          <Card padding="lg" className="w-full max-w-xl rounded-3xl text-center">
             <Badge variant="neutral">Session unavailable</Badge>
-            <h1 className="font-display mt-3 text-3xl font-bold text-[var(--se-text)]">
-              Booking session not found
+            <h1 className="font-modern mt-4 text-3xl font-bold tracking-[-0.025em] text-[var(--se-text)]">
+              Booking session{' '}
+              <span
+                className="inline-block pr-1 font-normal italic text-[var(--se-brand)]"
+                style={{
+                  fontFamily: 'var(--font-serif-italic)',
+                  fontSize: '1.16em',
+                }}
+              >
+                not found
+              </span>
             </h1>
             <p className="mt-2.5 text-sm leading-6 text-[var(--se-text-muted)]">
               We couldn&apos;t load the details for this booking. Please start a
@@ -151,13 +160,13 @@ export function BookingCheckoutPage() {
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
                 to="/hotels/search"
-                className="btn-press rounded-xl bg-[var(--se-brand-cta)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--se-brand-hover)]"
+                className="se-explore-search-btn font-modern btn-press inline-flex min-h-[48px] items-center rounded-full px-7 text-sm font-semibold text-white"
               >
                 Explore stays
               </Link>
               <Link
                 to="/"
-                className="btn-press rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-6 py-3 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+                className="btn-press inline-flex min-h-[48px] items-center rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-7 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
               >
                 Back to home
               </Link>
@@ -341,101 +350,124 @@ export function BookingCheckoutPage() {
 
   return (
     <div className="min-h-[calc(100vh-72px)] bg-[var(--se-bg)]">
-      <main className="se-container page-enter py-8 sm:py-10">
-        <div className="mb-6">
-          <Link
-            to={backHref}
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-sm font-semibold text-[var(--se-text)] shadow-[var(--se-shadow-sm)] hover:bg-[var(--se-surface-soft)]"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to property
-          </Link>
-        </div>
+      {/* Atmospheric Hero Header Band matching Explore & Destinations */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#121629] via-[#1b1834] to-[#0f172a] pb-14 pt-8 text-white sm:pb-16 sm:pt-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ff4d6d]/22 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#7c3aed]/24 blur-3xl"
+        />
 
-        {/* Header + Progress Steps (Dates -> Guests -> Payment) + Countdown */}
-        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="font-display text-3xl font-extrabold text-[var(--se-text)] sm:text-4xl">
-              Complete your booking
-            </h1>
-
-            <ol
-              aria-label="Booking progress"
-              className="mt-4 flex flex-wrap items-center gap-2 sm:gap-3"
+        <div className="se-container relative z-10 mx-auto max-w-[1200px]">
+          <div className="mb-5">
+            <Link
+              to={backHref}
+              className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white/95 backdrop-blur-md transition hover:bg-white/20 sm:text-sm"
             >
-              {steps.map((step, index) => (
-                <li key={step.label} className="flex items-center gap-2">
-                  <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
-                      step.done
-                        ? 'bg-emerald-600 text-white'
-                        : step.active
-                          ? 'bg-[var(--se-brand-cta)] text-white shadow-sm'
-                          : 'bg-[var(--se-surface-soft)] text-[var(--se-text-muted)] ring-1 ring-[var(--se-border)]'
-                    }`}
-                  >
-                    {step.done ? (
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      index + 1
-                    )}
-                  </span>
-                  <span
-                    aria-current={step.active ? 'step' : undefined}
-                    className={`text-sm font-semibold ${
-                      step.active || step.done
-                        ? 'text-[var(--se-text)]'
-                        : 'text-[var(--se-text-muted)]'
-                    }`}
-                  >
-                    {step.label}
-                  </span>
-                  {index < steps.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className={`h-0.5 w-6 rounded-full sm:w-10 ${
-                        step.done ? 'bg-emerald-500/60' : 'bg-[var(--se-border)]'
-                      }`}
-                    />
-                  )}
-                </li>
-              ))}
-            </ol>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to property
+            </Link>
           </div>
 
-          {formatted !== null && (
-            <div
-              role="timer"
-              aria-live="polite"
-              className={`tabular-nums inline-flex items-center gap-2.5 self-start rounded-full border px-4 py-2.5 text-sm font-semibold shadow-[var(--se-shadow-sm)] transition lg:self-auto ${
-                isExpired
-                  ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-800/70 dark:bg-red-950/60 dark:text-red-200'
-                  : isUrgent
-                    ? 'border-amber-400 bg-amber-50 text-amber-900 ring-2 ring-amber-400/30 dark:border-amber-500/70 dark:bg-amber-950/60 dark:text-amber-100'
-                    : 'border-[var(--se-border)] bg-[var(--se-surface)] text-[var(--se-text)]'
-              }`}
-            >
-              <Clock
-                className={`h-4 w-4 shrink-0 ${
-                  isExpired
-                    ? 'text-red-600 dark:text-red-300'
-                    : isUrgent
-                      ? 'text-amber-600 dark:text-amber-300'
-                      : 'text-[var(--se-brand)]'
-                }`}
-                aria-hidden="true"
-              />
-              {isExpired ? (
-                <span>Booking hold expired</span>
-              ) : (
-                <span>
-                  {isUrgent ? 'Expiring soon: ' : 'Room held for '}
-                  <strong className="font-bold">{formatted}</strong>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h1 className="font-modern text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+                Complete your{' '}
+                <span
+                  className="inline-block bg-gradient-to-r from-[#ff9eb0] via-[#ffd0a6] to-[#c4b5fd] bg-clip-text pr-1.5 font-normal italic text-transparent"
+                  style={{
+                    fontFamily: 'var(--font-serif-italic)',
+                    fontSize: '1.16em',
+                  }}
+                >
+                  booking
                 </span>
-              )}
+              </h1>
+
+              <ol
+                aria-label="Booking progress"
+                className="mt-4 flex flex-wrap items-center gap-2 sm:gap-3"
+              >
+                {steps.map((step, index) => (
+                  <li key={step.label} className="flex items-center gap-2">
+                    <span
+                      className={`font-modern flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
+                        step.done
+                          ? 'bg-emerald-500 text-white shadow-sm'
+                          : step.active
+                            ? 'bg-gradient-to-r from-[#ff4d6d] to-[#7c3aed] text-white shadow-md'
+                            : 'border border-white/20 bg-white/10 text-white/70'
+                      }`}
+                    >
+                      {step.done ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        index + 1
+                      )}
+                    </span>
+                    <span
+                      aria-current={step.active ? 'step' : undefined}
+                      className={`font-modern text-sm font-semibold ${
+                        step.active || step.done
+                          ? 'text-white'
+                          : 'text-white/60'
+                      }`}
+                    >
+                      {step.label}
+                    </span>
+                    {index < steps.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        className={`h-0.5 w-6 rounded-full sm:w-10 ${
+                          step.done ? 'bg-emerald-400/70' : 'bg-white/20'
+                        }`}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ol>
             </div>
-          )}
+
+            {formatted !== null && (
+              <div
+                role="timer"
+                aria-live="polite"
+                className={`font-modern tabular-nums inline-flex items-center gap-2.5 self-start rounded-full border px-4 py-2.5 text-sm font-semibold backdrop-blur-xl transition lg:self-auto ${
+                  isExpired
+                    ? 'border-red-400/50 bg-red-500/20 text-red-100'
+                    : isUrgent
+                      ? 'border-amber-300/60 bg-amber-500/20 text-amber-100 ring-2 ring-amber-400/30'
+                      : 'border-white/22 bg-white/12 text-white'
+                }`}
+              >
+                <Clock
+                  className={`h-4 w-4 shrink-0 ${
+                    isExpired
+                      ? 'text-red-300'
+                      : isUrgent
+                        ? 'text-amber-300'
+                        : 'text-[#ff9eb0]'
+                  }`}
+                  aria-hidden="true"
+                />
+                {isExpired ? (
+                  <span>Booking hold expired</span>
+                ) : (
+                  <span>
+                    {isUrgent ? 'Expiring soon: ' : 'Room held for '}
+                    <strong className="font-bold">{formatted}</strong>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
+      </section>
+
+      <main className="se-container page-enter relative z-20 mx-auto -mt-8 max-w-[1200px] pb-14">
 
         {/* Clear Expired State */}
         {isExpired && (
@@ -473,26 +505,24 @@ export function BookingCheckoutPage() {
         {/* Two columns on desktop (stacked on mobile) */}
         <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-start">
           {/* Left: Guest Form */}
-          <Card padding="lg" className="shadow-[var(--se-shadow-soft)]">
+          <Card padding="lg" className="rounded-3xl shadow-[var(--se-shadow-soft)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display flex items-center gap-2 text-2xl font-bold text-[var(--se-text)]">
-                <Users
-                  className="h-5 w-5 text-[var(--se-brand)]"
-                  aria-hidden="true"
-                />
+              <h2 className="font-modern flex items-center gap-2.5 text-2xl font-bold tracking-[-0.02em] text-[var(--se-text)]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff4d6d]/15 to-[#7c3aed]/15 text-[var(--se-brand)]">
+                  <Users className="h-5 w-5" aria-hidden="true" />
+                </span>
                 Guest details
               </h2>
               {!guestsSaved && !isExpired && (
-                <Button
+                <button
                   type="button"
-                  variant="secondary"
-                  size="sm"
                   onClick={handleAddGuestRow}
                   disabled={isSubmitting}
+                  className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--se-border)] bg-[var(--se-surface-soft)] px-4 text-xs font-semibold text-[var(--se-text)] transition hover:border-[var(--se-brand)]/50 hover:bg-[var(--se-brand-soft)] disabled:opacity-50"
                 >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Plus className="h-3.5 w-3.5 text-[var(--se-brand)]" aria-hidden="true" />
                   Add guest
-                </Button>
+                </button>
               )}
             </div>
 
@@ -657,30 +687,28 @@ export function BookingCheckoutPage() {
                 );
               })}
 
-              <Button
+              <button
                 type="submit"
-                variant="primary"
-                size="lg"
                 disabled={isSubmitting || isExpired}
-                className="mt-3 w-full"
+                className="se-explore-search-btn font-modern btn-press mt-4 flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full px-8 text-[15.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2
-                      className="h-4 w-4 animate-spin"
+                      className="h-4.5 w-4.5 animate-spin"
                       aria-hidden="true"
                     />
                     {stepLabel ?? 'Processing...'}
                   </>
                 ) : (
                   <>
-                    <CreditCard className="h-4 w-4" aria-hidden="true" />
+                    <CreditCard className="h-4.5 w-4.5" aria-hidden="true" />
                     {guestsSaved
                       ? 'Proceed to Stripe payment'
                       : 'Save guests & pay'}
                   </>
                 )}
-              </Button>
+              </button>
             </form>
           </Card>
 
@@ -688,7 +716,7 @@ export function BookingCheckoutPage() {
           <aside className="lg:sticky lg:top-24">
             <Card
               padding="none"
-              className="overflow-hidden shadow-[var(--se-shadow-soft)]"
+              className="overflow-hidden rounded-3xl shadow-[var(--se-shadow-soft)]"
             >
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--se-surface-soft)]">
                 <ImageWithFallback
@@ -697,10 +725,10 @@ export function BookingCheckoutPage() {
                   className="h-full w-full"
                   eager
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e18]/82 via-[#0b0e18]/20 to-transparent" />
                 <div className="absolute bottom-4 left-5 right-5 text-white">
                   {snapshot?.hotelName && (
-                    <p className="font-display text-xl font-bold">
+                    <p className="font-modern text-xl font-bold tracking-[-0.02em]">
                       {snapshot.hotelName}
                     </p>
                   )}
@@ -713,44 +741,44 @@ export function BookingCheckoutPage() {
               </div>
 
               <div className="p-6">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--se-text-muted)]">
+                <h2 className="font-modern text-[11px] font-semibold uppercase tracking-[0.11em] text-[var(--se-text-muted)]">
                   Booking summary
                 </h2>
 
                 <dl className="mt-4 space-y-3 border-b border-[var(--se-border)] pb-4 text-sm">
                   <div className="flex items-center justify-between gap-2">
                     <dt className="text-[var(--se-text-muted)]">Booking ID</dt>
-                    <dd className="tabular-nums font-semibold text-[var(--se-text)]">
+                    <dd className="font-modern tabular-nums font-semibold text-[var(--se-text)]">
                       #{booking.id}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <dt className="flex items-center gap-1.5 text-[var(--se-text-muted)]">
                       <Calendar
-                        className="h-3.5 w-3.5 text-[var(--se-brand)]"
+                        className="h-3.5 w-3.5 text-[#7c3aed]"
                         aria-hidden="true"
                       />
                       Check-in
                     </dt>
-                    <dd className="tabular-nums font-semibold text-[var(--se-text)]">
+                    <dd className="font-modern tabular-nums font-semibold text-[var(--se-text)]">
                       {formatShortDate(booking.checkInDate)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <dt className="flex items-center gap-1.5 text-[var(--se-text-muted)]">
                       <Calendar
-                        className="h-3.5 w-3.5 text-[var(--se-brand)]"
+                        className="h-3.5 w-3.5 text-[#7c3aed]"
                         aria-hidden="true"
                       />
                       Check-out
                     </dt>
-                    <dd className="tabular-nums font-semibold text-[var(--se-text)]">
+                    <dd className="font-modern tabular-nums font-semibold text-[var(--se-text)]">
                       {formatShortDate(booking.checkOutDate)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <dt className="text-[var(--se-text-muted)]">Rooms</dt>
-                    <dd className="tabular-nums font-semibold text-[var(--se-text)]">
+                    <dd className="font-modern tabular-nums font-semibold text-[var(--se-text)]">
                       {booking.roomsCount}{' '}
                       {booking.roomsCount === 1 ? 'room' : 'rooms'}
                     </dd>
@@ -763,12 +791,12 @@ export function BookingCheckoutPage() {
                   </div>
                 </dl>
 
-                <div className="mt-4">
+                <div className="mt-4 rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface-soft)]/80 p-4">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-[var(--se-text)]">
+                    <span className="font-modern text-sm font-semibold text-[var(--se-text)]">
                       Total amount
                     </span>
-                    <span className="font-display tabular-nums text-3xl font-bold text-[var(--se-text)]">
+                    <span className="font-modern tabular-nums text-3xl font-bold tracking-[-0.02em] text-[var(--se-text)]">
                       {formatInr(booking.amount)}
                     </span>
                   </div>
@@ -777,9 +805,9 @@ export function BookingCheckoutPage() {
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center gap-2 rounded-xl bg-[var(--se-surface-soft)] px-3.5 py-3 text-xs text-[var(--se-text-muted)]">
+                <div className="mt-4 flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff4d6d]/10 via-[#7c3aed]/10 to-[#06b6d4]/10 px-4 py-3 text-xs font-medium text-[var(--se-text-muted)]">
                   <ShieldCheck
-                    className="h-4 w-4 shrink-0 text-[var(--se-brand)]"
+                    className="h-4 w-4 shrink-0 text-[#e11d74]"
                     aria-hidden="true"
                   />
                   <span>You&apos;ll be redirected to Stripe to pay securely.</span>

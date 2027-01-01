@@ -9,18 +9,18 @@ import {
   RefreshCw,
   Users,
 } from 'lucide-react';
-import { cancelBooking } from '../api/bookings';
-import { getMyBookings } from '../api/users';
-import { Alert } from '../components/Alert';
-import { Badge } from '../components/Badge';
-import { BookingBillModal } from '../components/BookingBillModal';
-import { Button } from '../components/Button';
-import { CancelBookingModal } from '../components/CancelBookingModal';
-import { Card } from '../components/Card';
-import { Skeleton } from '../components/Skeleton';
-import { useAuth } from '../context/useAuth';
-import { useToast } from '../context/useToast';
-import { formatInr, isValidDateString } from '../lib/hotelSearch';
+import { cancelBooking } from '../services/bookings';
+import { getMyBookings } from '../services/users';
+import { Alert } from '../components/common/Alert';
+import { Badge } from '../components/common/Badge';
+import { BookingBillModal } from '../components/booking/BookingBillModal';
+import { Button } from '../components/common/Button';
+import { CancelBookingModal } from '../components/booking/CancelBookingModal';
+import { Card } from '../components/common/Card';
+import { Skeleton } from '../components/common/Skeleton';
+import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
+import { formatInr, isValidDateString } from '../utils/hotelSearch';
 import { ApiRequestError } from '../types/api';
 import type { MyBookingItem } from '../types/booking';
 
@@ -243,46 +243,65 @@ export function MyBookingsPage() {
 
   return (
     <div className="min-h-[calc(100vh-72px)] bg-[var(--se-bg)]">
-      <main className="se-container page-enter py-8 sm:py-10">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      {/* Atmospheric Hero Header Band matching Explore & Destinations */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#121629] via-[#1b1834] to-[#0f172a] py-10 text-white sm:py-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ff4d6d]/22 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#7c3aed]/24 blur-3xl"
+        />
+
+        <div className="se-container relative z-10 mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-bold text-[var(--se-text)] sm:text-3xl">
-              My Bookings
+            <h1 className="font-modern text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+              My{' '}
+              <span
+                className="inline-block bg-gradient-to-r from-[#ff9eb0] via-[#ffd0a6] to-[#c4b5fd] bg-clip-text pr-1.5 font-normal italic text-transparent"
+                style={{
+                  fontFamily: 'var(--font-serif-italic)',
+                  fontSize: '1.16em',
+                }}
+              >
+                bookings
+              </span>
             </h1>
-            <p className="mt-1 text-sm text-[var(--se-text-muted)]">
-              Newest first.
+            <p className="mt-1.5 text-sm text-white/80">
+              Track stays, download bills, and manage reservations — newest first.
             </p>
           </div>
 
-          <Button
+          <button
             type="button"
-            variant="secondary"
-            size="sm"
             onClick={() => void loadBookings()}
             disabled={isLoading}
-            className="min-h-[44px]"
+            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/22 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
           >
             <RefreshCw
               className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
               aria-hidden="true"
             />
             Refresh
-          </Button>
+          </button>
         </div>
+      </section>
 
-        {/* All 4 filter tabs with animated sliding indicator (all visible at 375px) */}
+      <main className="se-container page-enter mx-auto max-w-[1200px] py-8 sm:py-10">
+        {/* All 4 filter tabs with gradient sliding indicator (all visible at 375px) */}
         {!isLoading && !error && bookings.length > 0 && (
           <div
             role="tablist"
             aria-label="Filter bookings by status"
-            className="relative mb-5 grid grid-cols-4 rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] p-1 sm:inline-grid sm:w-auto sm:min-w-[420px] sm:rounded-full"
+            className="relative mb-6 grid grid-cols-4 rounded-2xl border border-[var(--se-border)] bg-[var(--se-surface-soft)] p-1 sm:inline-grid sm:w-auto sm:min-w-[450px] sm:rounded-full"
           >
             <span
               aria-hidden="true"
               style={{
                 transform: `translateX(${Math.max(0, tabs.findIndex((t) => t.id === activeTab)) * 100}%)`,
               }}
-              className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(25%-2px)] rounded-xl bg-[var(--se-brand-cta)] shadow-sm transition-transform duration-200 ease-out sm:rounded-full"
+              className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(25%-2px)] rounded-xl bg-gradient-to-r from-[#ff4d6d] to-[#7c3aed] shadow-md transition-transform duration-200 ease-out sm:rounded-full"
             />
             {tabs.map((tab) => {
               const isSelected = activeTab === tab.id;
@@ -293,7 +312,7 @@ export function MyBookingsPage() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative z-10 inline-flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-semibold transition-colors duration-200 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-4 sm:py-2 sm:text-sm ${
+                  className={`font-modern relative z-10 inline-flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-semibold transition-colors duration-200 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-4 sm:py-2 sm:text-sm ${
                     isSelected
                       ? 'text-white'
                       : 'text-[var(--se-text)] hover:text-[var(--se-brand-text)]'
@@ -303,7 +322,7 @@ export function MyBookingsPage() {
                   <span
                     className={`tabular-nums text-[10px] font-bold sm:rounded-full sm:px-1.5 sm:py-0.5 sm:text-xs ${
                       isSelected
-                        ? 'text-white/90 sm:bg-white/20'
+                        ? 'text-white/95 sm:bg-white/22'
                         : 'text-[var(--se-text-muted)] sm:bg-[var(--se-surface)]/80'
                     }`}
                   >
@@ -360,7 +379,7 @@ export function MyBookingsPage() {
             </p>
             <Link
               to="/hotels/search"
-              className="btn-press mt-7 rounded-xl bg-[var(--se-brand-cta)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--se-brand-hover)]"
+              className="se-explore-search-btn font-modern btn-press mt-7 inline-flex min-h-[48px] items-center rounded-full px-7 text-sm font-semibold text-white"
             >
               Explore stays
             </Link>
@@ -416,13 +435,13 @@ export function MyBookingsPage() {
                     animationDelay: `${Math.min(index * 35, 220)}ms`,
                   }}
                 >
-                  <Card padding="md">
+                  <Card padding="md" className="rounded-2xl transition hover:border-[var(--se-brand)]/40">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-display flex items-center gap-1.5 text-lg font-bold text-[var(--se-text)] sm:text-xl">
+                          <h2 className="font-modern flex items-center gap-2 text-lg font-bold tracking-[-0.02em] text-[var(--se-text)] sm:text-xl">
                             <Building2
-                              className="h-4 w-4 shrink-0 text-[var(--se-brand)]"
+                              className="h-4.5 w-4.5 shrink-0 text-[#e11d74]"
                               aria-hidden="true"
                             />
                             <span className="wrap-anywhere">
@@ -439,7 +458,7 @@ export function MyBookingsPage() {
                         </p>
                       </div>
 
-                      <p className="font-display tabular-nums text-xl font-bold text-[var(--se-text)]">
+                      <p className="font-modern tabular-nums text-xl font-bold tracking-[-0.02em] text-[var(--se-text)]">
                         {formatInr(booking.amount)}
                       </p>
                     </div>
@@ -447,11 +466,11 @@ export function MyBookingsPage() {
                     <dl className="mt-3 flex flex-col gap-1.5 border-t border-[var(--se-border)] pt-3 text-sm sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1.5">
                       <div className="flex items-center gap-1.5 text-[var(--se-text)]">
                         <Calendar
-                          className="h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]"
+                          className="h-3.5 w-3.5 shrink-0 text-[#7c3aed]"
                           aria-hidden="true"
                         />
                         <dt className="sr-only">Stay dates</dt>
-                        <dd className="tabular-nums font-medium">
+                        <dd className="font-modern tabular-nums text-[13.5px] font-medium">
                           {formatShortDate(booking.checkInDate)} →{' '}
                           {formatShortDate(booking.checkOutDate)}
                         </dd>
@@ -459,11 +478,11 @@ export function MyBookingsPage() {
 
                       <div className="flex items-center gap-1.5 text-[var(--se-text)]">
                         <DoorOpen
-                          className="h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]"
+                          className="h-3.5 w-3.5 shrink-0 text-[#0891b2]"
                           aria-hidden="true"
                         />
                         <dt className="sr-only">Rooms</dt>
-                        <dd className="tabular-nums font-medium">
+                        <dd className="font-modern tabular-nums text-[13.5px] font-medium">
                           {booking.roomsCount}{' '}
                           {booking.roomsCount === 1 ? 'room' : 'rooms'}
                         </dd>
@@ -471,7 +490,7 @@ export function MyBookingsPage() {
 
                       <div className="flex min-w-0 items-center gap-1.5 text-[var(--se-text-muted)]">
                         <Users
-                          className="h-3.5 w-3.5 shrink-0 text-[var(--se-brand)]"
+                          className="h-3.5 w-3.5 shrink-0 text-[#e11d74]"
                           aria-hidden="true"
                         />
                         <dt className="sr-only">Guests</dt>
@@ -493,10 +512,10 @@ export function MyBookingsPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedBillBooking(booking)}
-                        className="btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--se-border)] bg-[var(--se-surface)] px-4 py-2 text-sm font-semibold text-[var(--se-text)] hover:bg-[var(--se-surface-soft)]"
+                        className="font-modern btn-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--se-border)] bg-[var(--se-surface)] px-5 py-2 text-sm font-semibold text-[var(--se-text)] transition hover:border-[var(--se-brand)]/45 hover:bg-[var(--se-brand-soft)]"
                       >
                         <ReceiptText
-                          className="h-4 w-4 text-[var(--se-brand)]"
+                          className="h-4 w-4 text-[#e11d74]"
                           aria-hidden="true"
                         />
                         View bill
@@ -510,7 +529,7 @@ export function MyBookingsPage() {
                             setCancelError(null);
                             setBookingToCancel(booking);
                           }}
-                          className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-xl px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-red-300 dark:hover:bg-red-950/40"
+                          className="font-modern btn-press inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-red-300 dark:hover:bg-red-950/40"
                         >
                           {isCancellingThis ? 'Cancelling...' : 'Cancel booking'}
                         </button>
